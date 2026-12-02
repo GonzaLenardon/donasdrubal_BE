@@ -1,5 +1,5 @@
 import { Op, fn, col } from 'sequelize';
-import { Facturas, RemitoFacturas, RemitoItems } from '../models/index.js';
+import { Facturas, FacturaItems, PrefacturaItems, RemitoItems } from '../models/index.js';
 
 // ============================================================================
 // FACTURACIÓN — lógica de cálculo compartida entre el controller de facturas
@@ -23,14 +23,17 @@ export const calcularEstadoFacturacion = (total, facturado) => {
 /**
  * Suma de cantidades facturadas por remito, considerando solo facturas
  * no anuladas. Devuelve { [remito_id]: total }.
+ * Lee de factura_items (reemplaza a remito_facturas); suma todas las
+ * líneas de la factura agrupadas por remito, tanto las filas legado
+ * (remito_item_id NULL) como las futuras por ítem.
  * Acepta `transaction` para usar dentro de transacciones con lock.
  */
 export const sumarFacturadoPorRemito = async (remitoIds, { transaction } = {}) => {
   const resultado = {};
   if (!Array.isArray(remitoIds) || remitoIds.length === 0) return resultado;
 
-  const filas = await RemitoFacturas.findAll({
-    attributes: ['remito_id', [fn('SUM', col('cantidad_facturada')), 'total']],
+  const filas = await FacturaItems.findAll({
+    attributes: ['remito_id', [fn('SUM', col('cantidad_base')), 'total']],
     include: [
       {
         model: Facturas,
@@ -75,24 +78,76 @@ export const sumarTotalRemitos = async (remitoIds, { transaction } = {}) => {
 };
 
 /**
- * Calcula total, facturado, saldo y estado de facturación para una lista
- * de remitos, en una sola pasada. Devuelve { [remito_id]: { total, facturado, saldo, estado } }.
+ * Cantidades RESERVADAS por prefactura (ítems en estado RESERVADA) agrupadas
+ * por remito. Devuelve { [remito_id]: { total, detalle: [{prefactura_id, cantidad}] } }.
+ * La reserva vive en el remito_item; el remito_id se obtiene vía itemRemito.
+ */
+export const sumarReservadoPorRemito = async (remitoIds, { transaction } = {}) => {
+  const resultado = {};
+  if (!Array.isArray(remitoIds) || remitoIds.length === 0) return resultado;
+
+  const filas = await PrefacturaItems.findAll({
+    attributes: [
+      [col('itemRemito.remito_id'), 'remito_id'],
+      'prefactura_id',
+      [fn('SUM', col('cantidad_base')), 'total'],
+    ],
+    include: [
+      {
+        model: RemitoItems,
+        as: 'itemRemito',
+        attributes: [],
+        where: { remito_id: { [Op.in]: remitoIds } },
+        required: true,
+      },
+    ],
+    where: { estado: 'RESERVADA' },
+    group: ['itemRemito.remito_id', 'prefactura_id'],
+    raw: true,
+    transaction,
+  });
+
+  for (const fila of filas) {
+    const remitoId = fila.remito_id;
+    const cantidad = parseFloat(fila.total) || 0;
+    if (!resultado[remitoId]) resultado[remitoId] = { total: 0, detalle: [] };
+    resultado[remitoId].total += cantidad;
+    if (cantidad > 0) {
+      resultado[remitoId].detalle.push({
+        prefactura_id: fila.prefactura_id,
+        cantidad,
+      });
+    }
+  }
+  return resultado;
+};
+
+/**
+ * Calcula total, facturado, reservado, saldo y estado de facturación para una
+ * lista de remitos, en una sola pasada. Devuelve
+ * { [remito_id]: { total, facturado, reservado, prefacturas_reserva, saldo, disponible_real, estado } }.
  */
 export const calcularSaldosFacturacion = async (remitoIds, { transaction } = {}) => {
   const ids = Array.isArray(remitoIds) ? [...new Set(remitoIds)] : [];
-  const [totales, facturados] = await Promise.all([
+  const [totales, facturados, reservas] = await Promise.all([
     sumarTotalRemitos(ids, { transaction }),
     sumarFacturadoPorRemito(ids, { transaction }),
+    sumarReservadoPorRemito(ids, { transaction }),
   ]);
 
   const saldos = {};
   for (const id of ids) {
     const total = totales[id] || 0;
     const facturado = facturados[id] || 0;
+    const reserva = reservas[id] || { total: 0, detalle: [] };
+    const saldo = Math.max(total - facturado, 0);
     saldos[id] = {
       total,
       facturado,
-      saldo: Math.max(total - facturado, 0),
+      reservado: reserva.total,
+      prefacturas_reserva: reserva.detalle,
+      saldo,
+      disponible_real: Math.max(saldo - reserva.total, 0),
       estado: calcularEstadoFacturacion(total, facturado),
     };
   }

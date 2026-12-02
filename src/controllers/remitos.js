@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import { randomBytes } from 'node:crypto';
-import { Remitos, RemitoItems, RemitoItemLots, WarehouseStock, StockMovements, Warehouses, Clientes, Users, ProductLots, ProductPresentations, ProductVariants, Products, ClienteIngenieros, Facturas, RemitoFacturas } from '../models/index.js';
+import { Remitos, RemitoItems, RemitoItemLots, WarehouseStock, StockMovements, Warehouses, Clientes, Users, ProductLots, ProductPresentations, ProductVariants, Products, ClienteIngenieros, Facturas, FacturaItems } from '../models/index.js';
 import { ROLES } from '../config/constants/roles.js';
 import {
   obtenerRemitosFaltantes,
@@ -54,7 +54,7 @@ export const allRemitos = async (req, res) => {
       order: [['createdAt', 'DESC']],
     });
 
-    // Estado de facturación derivado de remito_facturas (no es una
+    // Estado de facturación derivado de factura_items (no es una
     // columna nueva en remitos): total remitido, facturado, saldo y
     // estado NO_FACTURADO / PARCIAL / FACTURADO.
     const saldos = await calcularSaldosFacturacion(remitos.map((r) => r.id));
@@ -62,12 +62,16 @@ export const allRemitos = async (req, res) => {
       const saldo = saldos[remito.id] || {
         total: 0,
         facturado: 0,
+        reservado: 0,
+        prefacturas_reserva: [],
         saldo: 0,
         estado: 'NO_FACTURADO',
       };
       remito.dataValues.total_remitido = saldo.total;
       remito.dataValues.facturado = saldo.facturado;
       remito.dataValues.saldo_facturacion = saldo.saldo;
+      remito.dataValues.reservado_facturacion = saldo.reservado;
+      remito.dataValues.prefacturas_reserva = saldo.prefacturas_reserva;
       remito.dataValues.estado_facturacion = saldo.estado;
     }
 
@@ -693,10 +697,11 @@ export const getRemitoById = async (req, res) => {
           ],
         },
         {
-          // Facturas activas (no anuladas) en las que participa este remito
-          model: RemitoFacturas,
+          // Facturas activas (no anuladas) en las que participa este remito.
+          // Cantidad facturada leída de factura_items (unidad base).
+          model: FacturaItems,
           as: 'facturaciones',
-          attributes: ['id', 'cantidad_facturada', 'factura_id', 'createdAt'],
+          attributes: ['id', 'factura_id', 'remito_item_id', ['cantidad_base', 'cantidad_facturada'], 'createdAt'],
           include: [
             {
               model: Facturas,
@@ -715,12 +720,16 @@ export const getRemitoById = async (req, res) => {
     const saldo = saldos[remito.id] || {
       total: 0,
       facturado: 0,
+      reservado: 0,
+      prefacturas_reserva: [],
       saldo: 0,
       estado: 'NO_FACTURADO',
     };
     remito.dataValues.total_remitido = saldo.total;
     remito.dataValues.facturado = saldo.facturado;
     remito.dataValues.saldo_facturacion = saldo.saldo;
+    remito.dataValues.reservado_facturacion = saldo.reservado;
+    remito.dataValues.prefacturas_reserva = saldo.prefacturas_reserva;
     remito.dataValues.estado_facturacion = saldo.estado;
 
     res.json(remito);

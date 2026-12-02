@@ -1,7 +1,32 @@
 import path from 'path';
 import fs from 'fs';
-import { Products, Rubros, Subrubros, ProductVariants, ProductPresentations } from '../models/index.js';
+import {
+  Products,
+  Rubros,
+  Subrubros,
+  ProductVariants,
+  ProductPresentations,
+  TaxRates,
+} from '../models/index.js';
 import db from '../config/database.js';
+
+/**
+ * Valida la alícuota de IVA asignada al producto (opcional).
+ * Devuelve el id normalizado, `null` para limpiarla u `undefined` si no vino.
+ */
+const validarTaxRateId = async (valor, transaction) => {
+  if (valor === undefined) return undefined;
+  if (valor === null || valor === '') return null;
+  const id = Number(valor);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('La alícuota indicada es inválida');
+  }
+  const tasa = await TaxRates.findByPk(id, { transaction });
+  if (!tasa || !tasa.activo) {
+    throw new Error('La alícuota indicada no existe o está desactivada');
+  }
+  return id;
+};
 
 export const allProducts = async (req, res) => {
   try {
@@ -67,6 +92,9 @@ export const addProduct = async (req, res) => {
       return res.status(409).json({ message: 'Ya existe una variante con ese código' });
     }
 
+    // Validar alícuota de IVA (opcional)
+    const taxRateId = await validarTaxRateId(req.body.tax_rate_id, transaction);
+
     // Crear producto
     const product = await Products.create({
       nombre: req.body.nombre,
@@ -75,6 +103,7 @@ export const addProduct = async (req, res) => {
       imagen: req.body.imagen,
       rubro_id: parseInt(rubro_id),
       subrubro_id: parseInt(subrubro_id),
+      tax_rate_id: taxRateId ?? null,
     }, { transaction });
 
     // Crear variante
@@ -140,7 +169,15 @@ export const updateProduct = async (req, res) => {
       }
     }
 
-    await product.update(req.body);
+    // Validar alícuota de IVA si cambió (debe existir y estar activa)
+    let taxRateId;
+    try {
+      taxRateId = await validarTaxRateId(req.body.tax_rate_id);
+    } catch (error) {
+      return res.status(400).json({ message: error.message });
+    }
+
+    await product.update({ ...req.body, ...(taxRateId !== undefined ? { tax_rate_id: taxRateId } : {}) });
     res.json(product);
   } catch (error) {
     res.status(400).json({ message: error.message });

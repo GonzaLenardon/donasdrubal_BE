@@ -41,6 +41,26 @@ Facturas.init(
       allowNull: true,
     },
 
+    // CUIT del cliente al momento de facturar (snapshot editable).
+    cuit_cliente: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+
+    // Total calculado por el sistema (neto + IVA según precios de la
+    // lista del cliente). Puede diferir del total_externo; la UI expone
+    // la diferencia.
+    total_calculado: {
+      type: DataTypes.DECIMAL(15, 4),
+      allowNull: true,
+    },
+
+    // Total informado por el sistema de facturación externo.
+    total_externo: {
+      type: DataTypes.DECIMAL(15, 4),
+      allowNull: true,
+    },
+
     // SIMULADA: etapa actual (marca remitos como facturados).
     // EMITIDA: etapa futura de facturación real.
     // ANULADA: libera los remitos asociados.
