@@ -8,6 +8,7 @@ import TipoClientes from '../models/tipoClientes.js';
 import ClienteIngenieros from '../models/clientesIngenieros.js';
 import Users from '../models/users.js';
 import Clientes from '../models/clientes.js';
+import PriceLists from '../models/priceLists.js';
 import Notas from '../models/Notas.js';
 import Alertas from '../models/alertas.js';
 import { Op } from 'sequelize';
@@ -72,6 +73,29 @@ const addClient = async (req, res) => {
           mensaje: 'Debe seleccionar un ingeniero principal',
         });
       }
+    }
+
+    // Lista de precios (opcional): debe existir y estar activa.
+    if (clienteData.price_list_id !== undefined) {
+      const listaVacia =
+        clienteData.price_list_id === null || clienteData.price_list_id === '';
+      const priceListId = listaVacia ? null : Number(clienteData.price_list_id);
+      if (!listaVacia && (!Number.isSafeInteger(priceListId) || priceListId <= 0)) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'La lista de precios indicada es inválida',
+        });
+      }
+      if (priceListId !== null) {
+        const lista = await PriceLists.findByPk(priceListId);
+        if (!lista || !lista.activo) {
+          return res.status(400).json({
+            ok: false,
+            mensaje: 'La lista de precios indicada no existe o está desactivada',
+          });
+        }
+      }
+      clienteData.price_list_id = priceListId;
     }
 
     // Crear cliente
@@ -363,6 +387,29 @@ const upCliente = async (req, res) => {
           });
         }
       }
+    }
+
+    // Lista de precios (opcional): debe existir y estar activa.
+    if (clienteData.price_list_id !== undefined) {
+      const listaVacia =
+        clienteData.price_list_id === null || clienteData.price_list_id === '';
+      const priceListId = listaVacia ? null : Number(clienteData.price_list_id);
+      if (!listaVacia && (!Number.isSafeInteger(priceListId) || priceListId <= 0)) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'La lista de precios indicada es inválida',
+        });
+      }
+      if (priceListId !== null) {
+        const lista = await PriceLists.findByPk(priceListId);
+        if (!lista || !lista.activo) {
+          return res.status(400).json({
+            ok: false,
+            mensaje: 'La lista de precios indicada no existe o está desactivada',
+          });
+        }
+      }
+      clienteData.price_list_id = priceListId;
     }
 
     // Actualizar datos del cliente

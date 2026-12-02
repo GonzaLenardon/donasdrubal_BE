@@ -93,6 +93,10 @@ import * as providersController from '../controllers/providers.js';
 import * as purchasesController from '../controllers/purchases.js';
 import * as remitosController from '../controllers/remitos.js';
 import * as remitoArchivosController from '../controllers/remitoArchivos.js';
+import * as facturasController from '../controllers/facturas.js';
+import * as prefacturasController from '../controllers/prefacturas.js';
+import * as listasPreciosController from '../controllers/listasPrecios.js';
+import * as descuentosClienteController from '../controllers/descuentosCliente.js';
 import * as warehouseStockController from '../controllers/warehouseStock.js';
 import * as stockMovementsController from '../controllers/stockMovements.js';
 import * as rubrosController from '../controllers/rubros.js';
@@ -677,6 +681,58 @@ router.put('/stock/remitos/:id/cancel', remitosController.cancelRemito);
 router.get('/stock/remitos/:remitoId/archivos', remitoArchivosController.getArchivosByRemito);
 router.post('/stock/remitos/:remitoId/archivos', uploadRemitos.array('archivos', 10), remitoArchivosController.addArchivo);
 router.delete('/stock/remitos/:remitoId/archivos/:archivoId', remitoArchivosController.deleteArchivo);
+
+// ========================================
+// RUTAS PROTEGIDAS - FACTURACIÓN (etapa simulada)
+// ========================================
+
+router.get('/stock/facturas', facturasController.allFacturas);
+// Ojo: deben ir antes de /:id para no ser capturadas como id
+router.get('/stock/facturas/remitos-disponibles', facturasController.remitosDisponibles);
+router.get('/stock/facturas/disponible', facturasController.disponibleItems);
+router.post('/stock/facturas/cotizar', facturasController.cotizarPorItem);
+router.get('/stock/facturas/:id', facturasController.getFacturaById);
+router.post('/stock/facturas', verifyRole([ROLES.ADMIN]), facturasController.addFactura);
+router.put('/stock/facturas/:id/datos', verifyRole([ROLES.ADMIN]), facturasController.actualizarDatosFactura);
+router.put('/stock/facturas/:id/anular', verifyRole([ROLES.ADMIN]), facturasController.anularFactura);
+
+// ========================================
+// RUTAS PROTEGIDAS - PREFACTURAS (reserva de ítems)
+// ========================================
+
+router.get('/stock/prefacturas', prefacturasController.allPrefacturas);
+router.get('/stock/prefacturas/:id', prefacturasController.getPrefacturaById);
+router.post('/stock/prefacturas', verifyRole([ROLES.ADMIN]), prefacturasController.addPrefactura);
+router.post('/stock/prefacturas/:id/reservar', verifyRole([ROLES.ADMIN]), prefacturasController.reservarPrefactura);
+router.post('/stock/prefacturas/:id/liberar', verifyRole([ROLES.ADMIN]), prefacturasController.liberarPrefactura);
+router.post('/stock/prefacturas/:id/convertir', verifyRole([ROLES.ADMIN]), prefacturasController.convertirPrefactura);
+
+// ========================================
+// RUTAS PROTEGIDAS - LISTAS DE PRECIOS Y ALÍCUOTAS
+// Lectura abierta; escritura solo Administrador.
+// ========================================
+
+router.get('/stock/alicuotas', listasPreciosController.allAlicuotas);
+router.post('/stock/alicuotas', verifyRole([ROLES.ADMIN]), listasPreciosController.addAlicuota);
+router.put('/stock/alicuotas/:id', verifyRole([ROLES.ADMIN]), listasPreciosController.updateAlicuota);
+router.delete('/stock/alicuotas/:id', verifyRole([ROLES.ADMIN]), listasPreciosController.deleteAlicuota);
+
+router.get('/stock/listas-precios', listasPreciosController.allListasPrecios);
+router.post('/stock/listas-precios', verifyRole([ROLES.ADMIN]), listasPreciosController.addListaPrecios);
+router.put('/stock/listas-precios/:id', verifyRole([ROLES.ADMIN]), listasPreciosController.updateListaPrecios);
+router.delete('/stock/listas-precios/:id', verifyRole([ROLES.ADMIN]), listasPreciosController.deleteListaPrecios);
+
+// Ojo: /stock/listas-precios/:id/items debe ir después de las rutas de lista simple
+router.get('/stock/listas-precios/:id/items', listasPreciosController.allItemsLista);
+router.post('/stock/listas-precios/:id/items', verifyRole([ROLES.ADMIN]), listasPreciosController.addItemLista);
+router.put('/stock/listas-precios/:id/items/:itemId', verifyRole([ROLES.ADMIN]), listasPreciosController.updateItemLista);
+router.delete('/stock/listas-precios/:id/items/:itemId', verifyRole([ROLES.ADMIN]), listasPreciosController.deleteItemLista);
+
+// Descuentos particulares por cliente (cliente + producto, por fecha)
+router.get('/stock/descuentos-cliente', descuentosClienteController.allDescuentosCliente);
+router.post('/stock/descuentos-cliente', verifyRole([ROLES.ADMIN]), descuentosClienteController.addDescuentoCliente);
+router.put('/stock/descuentos-cliente/:id', verifyRole([ROLES.ADMIN]), descuentosClienteController.updateDescuentoCliente);
+router.delete('/stock/descuentos-cliente/:id', verifyRole([ROLES.ADMIN]), descuentosClienteController.deleteDescuentoCliente);
 
 // ========================================
 // RUTAS PROTEGIDAS - RUBROS, SUBRUBROS, PRODUCT VARIANTS

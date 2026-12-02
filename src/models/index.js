@@ -40,6 +40,14 @@ import Rubros from './rubros.js';
 import Subrubros from './subrubros.js';
 import ProductVariants from './productVariants.js';
 import RemitoArchivos from './remitoArchivos.js';
+import Facturas from './facturas.js';
+import FacturaItems from './facturaItems.js';
+import Prefacturas from './prefacturas.js';
+import PrefacturaItems from './prefacturaItems.js';
+import PriceLists from './priceLists.js';
+import PriceListItems from './priceListItems.js';
+import CustomerProductDiscounts from './customerProductDiscounts.js';
+import TaxRates from './taxRates.js';
 import ClienteInvitaciones from './clienteInvitaciones.js';
 import AuditLogs from './auditLogs.js';
 import { registerModelAuditHooks } from '../services/modelAuditHooks.js';
@@ -657,6 +665,113 @@ RemitoArchivos.belongsTo(Users, {
   as: 'subidoPor',
 });
 
+// Facturas → Clientes (facturación / anticipo de un cliente)
+Facturas.belongsTo(Clientes, {
+  foreignKey: 'cliente_id',
+  as: 'cliente',
+});
+
+// Facturas → Users (created_by)
+Facturas.belongsTo(Users, {
+  foreignKey: 'created_by',
+  as: 'creadoPor',
+});
+
+// Facturas → FacturaItems (1 factura → N líneas por ítem de remito).
+// Ojo: el alias 'remitos' es de compatibilidad con la UI actual, que
+// lee factura.remitos[].cantidad_facturada. La migración de datos
+// crea una fila por remito (remito_item_id NULL); la facturación nueva
+// pasa a ser por ítem. Se renombra en la reescritura de la UI.
+Facturas.hasMany(FacturaItems, {
+  foreignKey: 'factura_id',
+  as: 'remitos',
+});
+FacturaItems.belongsTo(Facturas, {
+  foreignKey: 'factura_id',
+  as: 'factura',
+});
+
+// Remitos → FacturaItems (1 remito → N facturas parciales / líneas)
+Remitos.hasMany(FacturaItems, {
+  foreignKey: 'remito_id',
+  as: 'facturaciones',
+});
+FacturaItems.belongsTo(Remitos, {
+  foreignKey: 'remito_id',
+  as: 'remito',
+});
+
+// FacturaItems → RemitoItems / PrefacturaItems
+FacturaItems.belongsTo(RemitoItems, {
+  foreignKey: 'remito_item_id',
+  as: 'itemRemito',
+});
+FacturaItems.belongsTo(PrefacturaItems, {
+  foreignKey: 'prefactura_item_id',
+  as: 'prefacturaItem',
+});
+
+// Prefacturas → Clientes / Users / PrefacturaItems
+Prefacturas.belongsTo(Clientes, {
+  foreignKey: 'cliente_id',
+  as: 'cliente',
+});
+Prefacturas.belongsTo(Users, {
+  foreignKey: 'created_by',
+  as: 'creadoPor',
+});
+Prefacturas.hasMany(PrefacturaItems, {
+  foreignKey: 'prefactura_id',
+  as: 'items',
+});
+PrefacturaItems.belongsTo(Prefacturas, {
+  foreignKey: 'prefactura_id',
+  as: 'prefactura',
+});
+PrefacturaItems.belongsTo(RemitoItems, {
+  foreignKey: 'remito_item_id',
+  as: 'itemRemito',
+});
+PrefacturaItems.belongsTo(PriceLists, {
+  foreignKey: 'price_list_id',
+  as: 'listaPrecio',
+});
+
+// PriceListItems → PriceLists / ProductVariants
+PriceLists.hasMany(PriceListItems, {
+  foreignKey: 'price_list_id',
+  as: 'items',
+});
+PriceListItems.belongsTo(PriceLists, {
+  foreignKey: 'price_list_id',
+  as: 'listaPrecio',
+});
+PriceListItems.belongsTo(ProductVariants, {
+  foreignKey: 'product_variant_id',
+  as: 'variante',
+});
+
+// CustomerProductDiscounts → Clientes / Products (descuento particular
+// por cliente sobre el producto; alcanza a todas sus variantes)
+Clientes.hasMany(CustomerProductDiscounts, {
+  foreignKey: 'customer_id',
+  as: 'descuentos',
+  onDelete: 'CASCADE',
+});
+CustomerProductDiscounts.belongsTo(Clientes, {
+  foreignKey: 'customer_id',
+  as: 'cliente',
+});
+Products.hasMany(CustomerProductDiscounts, {
+  foreignKey: 'product_id',
+  as: 'descuentosClientes',
+  onDelete: 'RESTRICT',
+});
+CustomerProductDiscounts.belongsTo(Products, {
+  foreignKey: 'product_id',
+  as: 'producto',
+});
+
 // RemitoItems → ProductVariants
 RemitoItems.belongsTo(ProductVariants, {
   foreignKey: 'product_variant_id',
@@ -750,6 +865,14 @@ export {
   RemitoItems,
   RemitoItemLots,
   RemitoArchivos,
+  Facturas,
+  FacturaItems,
+  Prefacturas,
+  PrefacturaItems,
+  PriceLists,
+  PriceListItems,
+  CustomerProductDiscounts,
+  TaxRates,
   StockMovements,
   ClienteInvitaciones,
   AuditLogs,

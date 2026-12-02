@@ -99,6 +99,12 @@ Clientes.init(
       allowNull: true,
     },
 
+    // FK lógica (sin references): lista de precios asignada al cliente.
+    price_list_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+
     litros_estimados: {
       type: DataTypes.FLOAT,
       allowNull: true,
