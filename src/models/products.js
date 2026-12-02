@@ -36,6 +36,9 @@ Products.init(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    brand_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
 
     // FK lógica (sin references): alícuota de impuesto del producto.
     tax_rate_id: {
