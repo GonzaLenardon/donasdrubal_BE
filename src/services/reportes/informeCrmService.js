@@ -71,7 +71,7 @@ class InformeCrmService {
     const [cliente, ingeniero, tiposDb] = await Promise.all([
       clienteId === undefined ? null : Clientes.findByPk(Number(clienteId), { attributes: ['id', 'razon_social'] }),
       ingenieroId === undefined ? null : Users.findByPk(Number(ingenieroId), { attributes: ['id', 'nombre'] }),
-      tiposElegidos ? TipoClientes.findAll({ attributes: ['id', 'tipoClientes'], raw: true }) : [],
+      TipoClientes.findAll({ attributes: ['id', 'tipoClientes'], raw: true }),
     ]);
     if (clienteId !== undefined && !cliente) throw new RecursoNoEncontradoError('Cliente inexistente');
     if (ingenieroId !== undefined && !ingeniero) throw new RecursoNoEncontradoError('Ingeniero inexistente');
@@ -84,6 +84,7 @@ class InformeCrmService {
       }
       tiposAplicados = tiposElegidos.map((codigo) => tipoPorCodigo.get(codigo).id);
     }
+    const tipoClientePorId = new Map(tiposDb.map((tipo) => [Number(tipo.id), tipo.tipoClientes]));
 
     const clienteWhere = {};
     if (clienteId !== undefined) clienteWhere.id = Number(clienteId);
@@ -122,7 +123,15 @@ class InformeCrmService {
         const idCliente = servicio === 'jornada' ? Number(row.cliente_id) : servicio === 'calibracion' ? clientePorMaquina.get(Number(row.maquina_id)) : clientePorPozo.get(Number(row.pozo_id));
         const datosCliente = clientesPorId.get(idCliente);
         if (!datosCliente) continue;
-        actividad.push({ id: row.id, clienteId: idCliente, cliente: datosCliente.razon_social, ingenieroId: row.responsable_id, servicio, fecha: row.updatedAt || row.createdAt });
+        actividad.push({
+          id: row.id,
+          clienteId: idCliente,
+          cliente: datosCliente.razon_social,
+          tipoCliente: tipoClientePorId.get(Number(datosCliente.tipo_cliente_id)) ?? null,
+          ingenieroId: row.responsable_id,
+          servicio,
+          fecha: row.updatedAt || row.createdAt,
+        });
       }
     }
 
