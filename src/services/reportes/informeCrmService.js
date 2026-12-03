@@ -16,6 +16,7 @@ const SERVICIOS = {
   muestra_agua: { model: MuestraAgua, label: 'Muestras de agua' },
   calibracion: { model: Calibraciones, label: 'Calibraciones' },
 };
+const ESTADOS = ['pendiente', 'en proceso', 'cerrado'];
 
 const idValido = (value) => Number.isSafeInteger(Number(value)) && Number(value) > 0;
 
@@ -52,14 +53,14 @@ class InformeCrmService {
       return await this._generar(params);
     } catch (error) {
       if (error instanceof FiltroInvalidoError || error instanceof RecursoNoEncontradoError) throw error;
-      if (/^(fecha|servicios|tiposCliente|Valores inválidos|clienteId|ingenieroId)/.test(error.message || '')) {
+      if (/^(fecha|servicios|tiposCliente|estados|Valores inválidos|clienteId|ingenieroId)/.test(error.message || '')) {
         throw new FiltroInvalidoError(error.message);
       }
       throw error;
     }
   }
 
-  async _generar({ fechaInicio, fechaFin, clienteId, ingenieroId, servicios, tiposCliente }) {
+  async _generar({ fechaInicio, fechaFin, clienteId, ingenieroId, servicios, tiposCliente, estados }) {
     const inicio = parsearFecha(fechaInicio, 'fechaInicio');
     const fin = parsearFecha(fechaFin, 'fechaFin', true);
     if (inicio > fin) throw new FiltroInvalidoError('fechaInicio no puede ser posterior a fechaFin');
@@ -67,6 +68,7 @@ class InformeCrmService {
     if (ingenieroId !== undefined && !idValido(ingenieroId)) throw new FiltroInvalidoError('ingenieroId debe ser un identificador válido');
     const serviciosElegidos = normalizarLista(servicios, 'servicios', Object.keys(SERVICIOS), Object.keys(SERVICIOS));
     const tiposElegidos = normalizarLista(tiposCliente, 'tiposCliente', ['a', 'b', 'c'], null);
+    const estadosElegidos = normalizarLista(estados, 'estados', ESTADOS, null);
 
     const [cliente, ingeniero, tiposDb] = await Promise.all([
       clienteId === undefined ? null : Clientes.findByPk(Number(clienteId), { attributes: ['id', 'razon_social'] }),
@@ -113,10 +115,15 @@ class InformeCrmService {
     for (const servicio of serviciosElegidos) {
       const Model = SERVICIOS[servicio].model;
       const rows = await Model.findAll({
-        where: actividadWhere,
+        where: {
+          ...actividadWhere,
+          ...(estadosElegidos
+            ? { estado: { [Op.in]: estadosElegidos.map((estado) => estado.toUpperCase()) } }
+            : {}),
+        },
         attributes: servicio === 'jornada'
-          ? ['id', 'cliente_id', 'responsable_id', 'createdAt', 'updatedAt']
-          : ['id', servicio === 'calibracion' ? 'maquina_id' : 'pozo_id', 'responsable_id', 'createdAt', 'updatedAt'],
+          ? ['id', 'cliente_id', 'responsable_id', 'estado', 'createdAt', 'updatedAt']
+          : ['id', servicio === 'calibracion' ? 'maquina_id' : 'pozo_id', 'responsable_id', 'estado', 'createdAt', 'updatedAt'],
         raw: true,
       });
       for (const row of rows) {
@@ -130,6 +137,7 @@ class InformeCrmService {
           tipoCliente: tipoClientePorId.get(Number(datosCliente.tipo_cliente_id)) ?? null,
           ingenieroId: row.responsable_id,
           servicio,
+          estado: row.estado,
           fecha: row.updatedAt || row.createdAt,
         });
       }
@@ -143,7 +151,7 @@ class InformeCrmService {
     const ingenierosActivos = new Set(actividad.map((a) => a.ingenieroId).filter(Boolean));
     const filas = actividad.map((a) => ({ ...a, ingeniero: nombreIngeniero.get(Number(a.ingenieroId)) || 'Sin asignar', fecha: dayjs(a.fecha).format('DD/MM/YYYY') })).sort((a, b) => a.cliente.localeCompare(b.cliente, 'es') || a.fecha.localeCompare(b.fecha));
     return {
-      filtros: { fechaInicio, fechaFin, cliente: cliente?.razon_social || null, ingeniero: ingeniero?.nombre || null, servicios: serviciosElegidos, tiposCliente: tiposElegidos?.map((t) => t.toUpperCase()) || null },
+      filtros: { fechaInicio, fechaFin, cliente: cliente?.razon_social || null, ingeniero: ingeniero?.nombre || null, servicios: serviciosElegidos, tiposCliente: tiposElegidos?.map((t) => t.toUpperCase()) || null, estados: estadosElegidos?.map((estado) => estado.toUpperCase()) || null },
       indicadores: { clientesActivos: clientesActivos.size, ingenierosActivos: ingenierosActivos.size, totalActividades: actividad.length, porServicio: conteoServicios },
       detalle: filas,
       sinResultados: filas.length === 0,
