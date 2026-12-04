@@ -93,6 +93,10 @@ import * as providersController from '../controllers/providers.js';
 import * as purchasesController from '../controllers/purchases.js';
 import * as remitosController from '../controllers/remitos.js';
 import * as remitoArchivosController from '../controllers/remitoArchivos.js';
+import * as facturasController from '../controllers/facturas.js';
+import * as prefacturasController from '../controllers/prefacturas.js';
+import * as listasPreciosController from '../controllers/listasPrecios.js';
+import * as descuentosClienteController from '../controllers/descuentosCliente.js';
 import * as warehouseStockController from '../controllers/warehouseStock.js';
 import * as stockMovementsController from '../controllers/stockMovements.js';
 import * as rubrosController from '../controllers/rubros.js';
@@ -127,7 +131,7 @@ router.get('/', (req, res) => {
   res.json({
     ok: true,
     mensaje: '¡Hola DON ASDRUBAL! 🚀',
-    version: '3.1.0',
+    version: '1.0.2',
   });
 });
 
@@ -143,8 +147,14 @@ router.put('/registro-prospecto/:token', completarProspecto);
 // RUTAS  - UBICACIONES
 // ========================================
 router.get('/paises', ubicacionesController.getPaises);
-router.get('/paises/:pais_id/provincias', ubicacionesController.getProvinciasPorPais);
-router.get('/provincias/:provincia_id/ciudades', ubicacionesController.getCiudadesPorProvincia);
+router.get(
+  '/paises/:pais_id/provincias',
+  ubicacionesController.getProvinciasPorPais,
+);
+router.get(
+  '/provincias/:provincia_id/ciudades',
+  ubicacionesController.getCiudadesPorProvincia,
+);
 
 router.get('/informes/resumen', ejecutarResumenSemanal); // Endpoint para cron externo
 
@@ -197,7 +207,11 @@ router.post('/prospectos', crearProspecto);
 router.get('/prospectos', listarProspectos);
 router.get('/prospectos/:id', obtenerProspecto);
 router.put('/prospectos/:id', actualizarProspecto);
-router.post('/prospectos/:id/convertir', verifyRole([ROLES.ADMIN]), convertirProspecto);
+router.post(
+  '/prospectos/:id/convertir',
+  verifyRole([ROLES.ADMIN]),
+  convertirProspecto,
+);
 router.post('/prospectos/:id/invitacion', crearInvitacion);
 
 // ========================================
@@ -608,8 +622,15 @@ router.get('/stock/products', productsController.allProducts);
 router.post('/stock/products', productsController.addProduct);
 router.put('/stock/products/:id', productsController.updateProduct);
 router.delete('/stock/products/:id', productsController.deleteProduct);
-router.put('/stock/products/:id/image', uploadProductos.single('image'), productsController.uploadProductImage);
-router.delete('/stock/products/:id/image', productsController.deleteProductImage);
+router.put(
+  '/stock/products/:id/image',
+  uploadProductos.single('image'),
+  productsController.uploadProductImage,
+);
+router.delete(
+  '/stock/products/:id/image',
+  productsController.deleteProductImage,
+);
 
 // ========================================
 // RUTAS PROTEGIDAS - MARCAS DE PRODUCTOS
@@ -617,17 +638,35 @@ router.delete('/stock/products/:id/image', productsController.deleteProductImage
 
 router.get('/stock/product-brands', productBrandsController.allProductBrands);
 router.post('/stock/product-brands', productBrandsController.addProductBrand);
-router.put('/stock/product-brands/:id', productBrandsController.updateProductBrand);
-router.delete('/stock/product-brands/:id', productBrandsController.deleteProductBrand);
+router.put(
+  '/stock/product-brands/:id',
+  productBrandsController.updateProductBrand,
+);
+router.delete(
+  '/stock/product-brands/:id',
+  productBrandsController.deleteProductBrand,
+);
 
 // ========================================
 // RUTAS PROTEGIDAS - PRESENTACIONES
 // ========================================
 
-router.get('/stock/presentations', productPresentationsController.allPresentations);
-router.post('/stock/presentations', productPresentationsController.addPresentation);
-router.put('/stock/presentations/:id', productPresentationsController.updatePresentation);
-router.delete('/stock/presentations/:id', productPresentationsController.deletePresentation);
+router.get(
+  '/stock/presentations',
+  productPresentationsController.allPresentations,
+);
+router.post(
+  '/stock/presentations',
+  productPresentationsController.addPresentation,
+);
+router.put(
+  '/stock/presentations/:id',
+  productPresentationsController.updatePresentation,
+);
+router.delete(
+  '/stock/presentations/:id',
+  productPresentationsController.deletePresentation,
+);
 
 // ========================================
 // RUTAS PROTEGIDAS - DEPOSITOS
@@ -659,24 +698,213 @@ router.post('/stock/purchases', purchasesController.addPurchase);
 // ========================================
 
 router.get('/stock/remitos', remitosController.allRemitos);
-router.get('/stock/remitos/catalogo/:warehouse_id', remitosController.getCatalogo);
-router.get('/stock/remitos/faltantes', verifyRole([ROLES.ADMIN, ROLES.INGENIERO]), remitosController.getRemitosFaltantes);
-router.get('/stock/remitos/faltantes/agrupados', verifyRole([ROLES.ADMIN, ROLES.INGENIERO]), remitosController.getRemitosFaltantesAgrupados);
-router.get('/stock/remitos/faltantes/deposito/:deposito_id', verifyRole([ROLES.ADMIN, ROLES.INGENIERO]), remitosController.getRemitosFaltantes);
-router.get('/stock/remitos/faltantes/deposito/:deposito_id/agrupados', verifyRole([ROLES.ADMIN, ROLES.INGENIERO]), remitosController.getRemitosFaltantesAgrupados);
-router.get('/stock/remitos/faltantes/ingeniero/:ingeniero_id', verifyRole([ROLES.ADMIN, ROLES.INGENIERO]), remitosController.getRemitosFaltantes);
-router.get('/stock/remitos/faltantes/ingeniero/:ingeniero_id/agrupados', verifyRole([ROLES.ADMIN, ROLES.INGENIERO]), remitosController.getRemitosFaltantesAgrupados);
+router.get(
+  '/stock/remitos/catalogo/:warehouse_id',
+  remitosController.getCatalogo,
+);
+router.get(
+  '/stock/remitos/faltantes',
+  verifyRole([ROLES.ADMIN, ROLES.INGENIERO]),
+  remitosController.getRemitosFaltantes,
+);
+router.get(
+  '/stock/remitos/faltantes/agrupados',
+  verifyRole([ROLES.ADMIN, ROLES.INGENIERO]),
+  remitosController.getRemitosFaltantesAgrupados,
+);
+router.get(
+  '/stock/remitos/faltantes/deposito/:deposito_id',
+  verifyRole([ROLES.ADMIN, ROLES.INGENIERO]),
+  remitosController.getRemitosFaltantes,
+);
+router.get(
+  '/stock/remitos/faltantes/deposito/:deposito_id/agrupados',
+  verifyRole([ROLES.ADMIN, ROLES.INGENIERO]),
+  remitosController.getRemitosFaltantesAgrupados,
+);
+router.get(
+  '/stock/remitos/faltantes/ingeniero/:ingeniero_id',
+  verifyRole([ROLES.ADMIN, ROLES.INGENIERO]),
+  remitosController.getRemitosFaltantes,
+);
+router.get(
+  '/stock/remitos/faltantes/ingeniero/:ingeniero_id/agrupados',
+  verifyRole([ROLES.ADMIN, ROLES.INGENIERO]),
+  remitosController.getRemitosFaltantesAgrupados,
+);
 router.get('/stock/remitos/:id', remitosController.getRemitoById);
 router.post('/stock/remitos', remitosController.addRemito);
 router.post('/stock/remitos/internos', remitosController.addRemitoInterno);
-router.put('/stock/remitos/:id/photo', uploadRemitos.single('photo'), remitosController.uploadRemitoPhoto);
+router.put(
+  '/stock/remitos/:id/photo',
+  uploadRemitos.single('photo'),
+  remitosController.uploadRemitoPhoto,
+);
 router.put('/stock/remitos/:id/confirm', remitosController.confirmRemito);
 router.put('/stock/remitos/:id/cancel', remitosController.cancelRemito);
 
 // Archivos de remitos
-router.get('/stock/remitos/:remitoId/archivos', remitoArchivosController.getArchivosByRemito);
-router.post('/stock/remitos/:remitoId/archivos', uploadRemitos.array('archivos', 10), remitoArchivosController.addArchivo);
-router.delete('/stock/remitos/:remitoId/archivos/:archivoId', remitoArchivosController.deleteArchivo);
+router.get(
+  '/stock/remitos/:remitoId/archivos',
+  remitoArchivosController.getArchivosByRemito,
+);
+router.post(
+  '/stock/remitos/:remitoId/archivos',
+  uploadRemitos.array('archivos', 10),
+  remitoArchivosController.addArchivo,
+);
+router.delete(
+  '/stock/remitos/:remitoId/archivos/:archivoId',
+  remitoArchivosController.deleteArchivo,
+);
+
+// ========================================
+// RUTAS PROTEGIDAS - FACTURACIÓN (etapa simulada)
+// ========================================
+
+router.get('/stock/facturas', facturasController.allFacturas);
+// Ojo: deben ir antes de /:id para no ser capturadas como id
+router.get(
+  '/stock/facturas/remitos-disponibles',
+  facturasController.remitosDisponibles,
+);
+router.get('/stock/facturas/disponible', facturasController.disponibleItems);
+router.post('/stock/facturas/cotizar', facturasController.cotizarPorItem);
+router.get('/stock/facturas/:id', facturasController.getFacturaById);
+router.post(
+  '/stock/facturas',
+  verifyRole([ROLES.ADMIN]),
+  facturasController.addFactura,
+);
+router.put(
+  '/stock/facturas/:id/datos',
+  verifyRole([ROLES.ADMIN]),
+  facturasController.actualizarDatosFactura,
+);
+router.put(
+  '/stock/facturas/:id/anular',
+  verifyRole([ROLES.ADMIN]),
+  facturasController.anularFactura,
+);
+
+// ========================================
+// RUTAS PROTEGIDAS - PREFACTURAS (reserva de ítems)
+// ========================================
+
+router.get('/stock/prefacturas', prefacturasController.allPrefacturas);
+router.get('/stock/prefacturas/:id', prefacturasController.getPrefacturaById);
+router.post(
+  '/stock/prefacturas',
+  verifyRole([ROLES.ADMIN]),
+  prefacturasController.addPrefactura,
+);
+router.post(
+  '/stock/prefacturas/:id/reservar',
+  verifyRole([ROLES.ADMIN]),
+  prefacturasController.reservarPrefactura,
+);
+router.post(
+  '/stock/prefacturas/:id/liberar',
+  verifyRole([ROLES.ADMIN]),
+  prefacturasController.liberarPrefactura,
+);
+router.post(
+  '/stock/prefacturas/:id/convertir',
+  verifyRole([ROLES.ADMIN]),
+  prefacturasController.convertirPrefactura,
+);
+
+// ========================================
+// RUTAS PROTEGIDAS - LISTAS DE PRECIOS Y ALÍCUOTAS
+// Lectura abierta; escritura solo Administrador.
+// ========================================
+
+router.get('/stock/alicuotas', listasPreciosController.allAlicuotas);
+router.post(
+  '/stock/alicuotas',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.addAlicuota,
+);
+router.put(
+  '/stock/alicuotas/:id',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.updateAlicuota,
+);
+router.delete(
+  '/stock/alicuotas/:id',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.deleteAlicuota,
+);
+
+router.get('/stock/listas-precios', listasPreciosController.allListasPrecios);
+router.post(
+  '/stock/listas-precios',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.addListaPrecios,
+);
+router.put(
+  '/stock/listas-precios/:id',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.updateListaPrecios,
+);
+router.delete(
+  '/stock/listas-precios/:id',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.deleteListaPrecios,
+);
+
+// Ojo: /stock/listas-precios/:id/items debe ir después de las rutas de lista simple
+router.get(
+  '/stock/listas-precios/:id/items',
+  listasPreciosController.allItemsLista,
+);
+router.post(
+  '/stock/listas-precios/:id/items',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.addItemLista,
+);
+router.put(
+  '/stock/listas-precios/:id/items/:itemId',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.updateItemLista,
+);
+router.delete(
+  '/stock/listas-precios/:id/items/:itemId',
+  verifyRole([ROLES.ADMIN]),
+  listasPreciosController.deleteItemLista,
+);
+
+// Descuentos particulares por cliente (cliente + producto, por fecha)
+router.get(
+  '/stock/descuentos-cliente',
+  descuentosClienteController.allDescuentosCliente,
+);
+// Lista de precios del cliente con descuento/precio final (vista pestaña Precios)
+router.get(
+  '/stock/descuentos-cliente/lista',
+  descuentosClienteController.listaPreciosCliente,
+);
+// Aplicación masiva de % (historial por cierre)
+router.post(
+  '/stock/descuentos-cliente/masivo',
+  verifyRole([ROLES.ADMIN]),
+  descuentosClienteController.aplicarDescuentoMasivo,
+);
+router.post(
+  '/stock/descuentos-cliente',
+  verifyRole([ROLES.ADMIN]),
+  descuentosClienteController.addDescuentoCliente,
+);
+router.put(
+  '/stock/descuentos-cliente/:id',
+  verifyRole([ROLES.ADMIN]),
+  descuentosClienteController.updateDescuentoCliente,
+);
+router.delete(
+  '/stock/descuentos-cliente/:id',
+  verifyRole([ROLES.ADMIN]),
+  descuentosClienteController.deleteDescuentoCliente,
+);
 
 // ========================================
 // RUTAS PROTEGIDAS - RUBROS, SUBRUBROS, PRODUCT VARIANTS
@@ -693,18 +921,36 @@ router.put('/stock/subrubros/:id', subrubrosController.updateSubrubro);
 router.delete('/stock/subrubros/:id', subrubrosController.deleteSubrubro);
 
 router.get('/stock/product-variants', productVariantsController.allVariants);
-router.get('/stock/product-variants/full', productVariantsController.getFullVariants);
+router.get(
+  '/stock/product-variants/full',
+  productVariantsController.getFullVariants,
+);
 router.post('/stock/product-variants', productVariantsController.addVariant);
-router.put('/stock/product-variants/:id', productVariantsController.updateVariant);
-router.delete('/stock/product-variants/:id', productVariantsController.deleteVariant);
-router.put('/stock/product-variants/:id/ranking', productVariantsController.setRanking);
-router.put('/stock/product-variants/:id/activo', productVariantsController.toggleActivo);
+router.put(
+  '/stock/product-variants/:id',
+  productVariantsController.updateVariant,
+);
+router.delete(
+  '/stock/product-variants/:id',
+  productVariantsController.deleteVariant,
+);
+router.put(
+  '/stock/product-variants/:id/ranking',
+  productVariantsController.setRanking,
+);
+router.put(
+  '/stock/product-variants/:id/activo',
+  productVariantsController.toggleActivo,
+);
 
 // ========================================
 // RUTAS PROTEGIDAS - STOCK POR DEPOSITO
 // ========================================
 
-router.get('/stock/warehouse/:warehouse_id', warehouseStockController.getStockByWarehouse);
+router.get(
+  '/stock/warehouse/:warehouse_id',
+  warehouseStockController.getStockByWarehouse,
+);
 router.get('/stock/all', warehouseStockController.getAllStock);
 
 // ========================================
@@ -712,6 +958,9 @@ router.get('/stock/all', warehouseStockController.getAllStock);
 // ========================================
 
 router.get('/stock/movements', stockMovementsController.allMovements);
-router.get('/stock/movements/warehouse/:warehouse_id', stockMovementsController.movementsByWarehouse);
+router.get(
+  '/stock/movements/warehouse/:warehouse_id',
+  stockMovementsController.movementsByWarehouse,
+);
 
 export { router };
