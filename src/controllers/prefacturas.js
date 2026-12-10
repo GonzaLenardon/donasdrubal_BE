@@ -156,7 +156,7 @@ export const getPrefacturaById = async (req, res) => {
 // Crea los ítems de una prefactura a partir de un detalle cotizado y
 // congela precios. Debe correr dentro de la transacción del caller.
 // ----------------------------------------------------------------------------
-const crearItemsReservados = async (prefactura, cotizacion, transaction) => {
+const crearItemsReservados = async (prefactura, cotizacion, transaction, tipoCambio) => {
   const lineas = cotizacion.lineas.map((l) => ({
     prefactura_id: prefactura.id,
     remito_item_id: l.remitoItemId,
@@ -178,6 +178,7 @@ const crearItemsReservados = async (prefactura, cotizacion, transaction) => {
   prefactura.total_neto = cotizacion.total_neto;
   prefactura.total_iva = cotizacion.total_iva;
   prefactura.total = cotizacion.total;
+  prefactura.tipo_cambio = cotizacion.moneda === 'USD' ? tipoCambio : null;
   await prefactura.save({ transaction });
 };
 
@@ -191,7 +192,7 @@ export const addPrefactura = async (req, res) => {
   const transaction = await db.transaction();
   let confirmada = false;
   try {
-    const { cliente_id, fecha, lineas, reservar } = req.body;
+    const { cliente_id, fecha, lineas, reservar, tipo_cambio } = req.body;
     const clienteId = Number(cliente_id);
     const fechaOk = validarFecha(fecha);
     await validarCliente(clienteId, transaction);
@@ -222,7 +223,15 @@ export const addPrefactura = async (req, res) => {
         lineas,
         transaction,
       });
-      await crearItemsReservados(prefactura, cotizacion, transaction);
+      let tipoCambio = null;
+      if (cotizacion.moneda === 'USD') {
+        tipoCambio = Number(tipo_cambio);
+        if (!Number.isFinite(tipoCambio) || tipoCambio <= 0) {
+          throw fallo(400, 'tipo_cambio debe ser un valor mayor a cero para importes en USD');
+        }
+        tipoCambio = Number(tipoCambio.toFixed(4));
+      }
+      await crearItemsReservados(prefactura, cotizacion, transaction, tipoCambio);
     }
 
     await transaction.commit();
@@ -262,7 +271,15 @@ export const reservarPrefactura = async (req, res) => {
       lineas: req.body?.lineas,
       transaction,
     });
-    await crearItemsReservados(prefactura, cotizacion, transaction);
+    let tipoCambio = null;
+    if (cotizacion.moneda === 'USD') {
+      tipoCambio = Number(req.body?.tipo_cambio);
+      if (!Number.isFinite(tipoCambio) || tipoCambio <= 0) {
+        throw fallo(400, 'tipo_cambio debe ser un valor mayor a cero para importes en USD');
+      }
+      tipoCambio = Number(tipoCambio.toFixed(4));
+    }
+    await crearItemsReservados(prefactura, cotizacion, transaction, tipoCambio);
 
     await transaction.commit();
     confirmada = true;
@@ -417,6 +434,19 @@ export const convertirPrefactura = async (req, res) => {
     }
 
     const totalCalculado = items.reduce((acc, i) => acc + (parseFloat(i.total) || 0), 0);
+    const monedas = await monedasPorLista(items.map((i) => i.price_list_id), { transaction });
+    const monedasPresentes = new Set(
+      items.map((i) => monedas[i.price_list_id]).filter(Boolean),
+    );
+    const moneda = monedasPresentes.size === 1 ? [...monedasPresentes][0] : null;
+    let tipoCambio = null;
+    if (moneda === 'USD') {
+      tipoCambio = Number(req.body?.tipo_cambio);
+      if (!Number.isFinite(tipoCambio) || tipoCambio <= 0) {
+        throw fallo(400, 'tipo_cambio debe ser un valor mayor a cero para importes en USD');
+      }
+      tipoCambio = Number(tipoCambio.toFixed(4));
+    }
 
     // ---------- alta de factura + líneas ----------
     const factura = await Facturas.create(
@@ -429,6 +459,7 @@ export const convertirPrefactura = async (req, res) => {
         cuit_cliente: cuit,
         total_calculado: totalCalculado,
         total_externo: totalExterno,
+        tipo_cambio: tipoCambio,
         estado: numero ? 'EMITIDA' : 'SIMULADA',
         notas: req.body?.notas ?? null,
         created_by: req.user?.id ?? null,
@@ -436,7 +467,6 @@ export const convertirPrefactura = async (req, res) => {
       { transaction },
     );
 
-    const monedas = await monedasPorLista(items.map((i) => i.price_list_id), { transaction });
     await FacturaItems.bulkCreate(
       items.map((pi) => ({
         factura_id: factura.id,

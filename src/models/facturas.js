@@ -61,6 +61,11 @@ Facturas.init(
       allowNull: true,
     },
 
+    tipo_cambio: {
+      type: DataTypes.DECIMAL(15, 4),
+      allowNull: true,
+    },
+
     // SIMULADA: etapa actual (marca remitos como facturados).
     // EMITIDA: etapa futura de facturación real.
     // ANULADA: libera los remitos asociados.
