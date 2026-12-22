@@ -54,6 +54,11 @@ Prefacturas.init(
       defaultValue: 0,
     },
 
+    tipo_cambio: {
+      type: DataTypes.DECIMAL(15, 4),
+      allowNull: true,
+    },
+
     created_by: {
       type: DataTypes.INTEGER,
       allowNull: true,

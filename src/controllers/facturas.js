@@ -415,7 +415,18 @@ export const addFactura = async (req, res) => {
   let confirmada = false;
 
   try {
-    const { cliente_id, tipo, fecha, numero, notas, remitos, lineas, cuit_cliente, total_externo } = req.body;
+    const {
+      cliente_id,
+      tipo,
+      fecha,
+      numero,
+      notas,
+      remitos,
+      lineas,
+      cuit_cliente,
+      total_externo,
+      tipo_cambio,
+    } = req.body;
 
     // ---------- validaciones de cabecera ----------
     const clienteId = Number(cliente_id);
@@ -572,6 +583,15 @@ export const addFactura = async (req, res) => {
       }
     }
 
+    let tipoCambioFinal = null;
+    if (cotizacion?.moneda === 'USD') {
+      tipoCambioFinal = Number(tipo_cambio);
+      if (!Number.isFinite(tipoCambioFinal) || tipoCambioFinal <= 0) {
+        throw fallo(400, 'tipo_cambio debe ser un valor mayor a cero para importes en USD');
+      }
+      tipoCambioFinal = Number(tipoCambioFinal.toFixed(4));
+    }
+
     // ---------- alta de la factura ----------
     const factura = await Facturas.create(
       {
@@ -583,6 +603,7 @@ export const addFactura = async (req, res) => {
         cuit_cliente: cuitFinal,
         total_calculado: cotizacion ? cotizacion.total : null,
         total_externo: totalExterno,
+        tipo_cambio: tipoCambioFinal,
         // Número cargado = comprobante emitido en el sistema externo.
         estado: numeroLimpio ? 'EMITIDA' : 'SIMULADA',
         notas: notas || null,
