@@ -641,6 +641,7 @@ export const getCatalogo = async (req, res) => {
           unidad_base: variant.presentacion?.unidadBase?.nombre || '',
           stock_base: 0,
           ranking: variant.ranking || 0,
+          product_image: variant.producto?.imagen || null,
         };
       }
       catalogo[key].stock_base += parseFloat(s.quantity);
