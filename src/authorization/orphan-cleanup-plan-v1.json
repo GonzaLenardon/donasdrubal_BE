@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "requiresExplicitApproval": true,
+  "entries": [
+    {
+      "table": "user_roles",
+      "key": {
+        "user_id": 67,
+        "role_id": 3
+      },
+      "missingParent": {
+        "table": "users",
+        "id": 67
+      },
+      "expectedRoleCode": "CLIENTE",
+      "row": {
+        "user_id": 67,
+        "role_id": 3
+      }
+    },
+    {
+      "table": "cliente_ingenieros",
+      "key": {
+        "cliente_id": 54,
+        "user_id": 9
+      },
+      "missingParent": {
+        "table": "clientes",
+        "id": 54
+      },
+      "row": {
+        "cliente_id": 54,
+        "user_id": 9,
+        "es_principal": 1
+      }
+    },
+    {
+      "table": "cliente_ingenieros",
+      "key": {
+        "cliente_id": 54,
+        "user_id": 10
+      },
+      "missingParent": {
+        "table": "clientes",
+        "id": 54
+      },
+      "row": {
+        "cliente_id": 54,
+        "user_id": 10,
+        "es_principal": 0
+      }
+    },
+    {
+      "table": "cliente_ingenieros",
+      "key": {
+        "cliente_id": 100,
+        "user_id": 9
+      },
+      "missingParent": {
+        "table": "clientes",
+        "id": 100
+      },
+      "row": {
+        "cliente_id": 100,
+        "user_id": 9,
+        "es_principal": 1
+      }
+    },
+    {
+      "table": "cliente_ingenieros",
+      "key": {
+        "cliente_id": 100,
+        "user_id": 10
+      },
+      "missingParent": {
+        "table": "clientes",
+        "id": 100
+      },
+      "row": {
+        "cliente_id": 100,
+        "user_id": 10,
+        "es_principal": 0
+      }
+    },
+    {
+      "table": "cliente_ingenieros",
+      "key": {
+        "cliente_id": 112,
+        "user_id": 119
+      },
+      "missingParent": {
+        "table": "clientes",
+        "id": 112
+      },
+      "row": {
+        "cliente_id": 112,
+        "user_id": 119,
+        "es_principal": 1
+      }
+    }
+  ],
+  "preservedOrphans": [
+    {
+      "table": "cliente_ingenieros",
+      "key": {
+        "cliente_id": 54,
+        "user_id": 8
+      },
+      "missingParent": {
+        "table": "clientes",
+        "id": 54
+      },
+      "row": {
+        "cliente_id": 54,
+        "user_id": 8,
+        "es_principal": 0
+      }
+    }
+  ]
+}
