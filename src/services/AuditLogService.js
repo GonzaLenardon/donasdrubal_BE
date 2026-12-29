@@ -1,7 +1,7 @@
 import AuditLogs from '../models/auditLogs.js';
 import { getAuditContext } from './auditContext.js';
 
-const SECRET_KEY = /password|passwd|salt|token|secret|api.?key|authorization|cookie|credential|private.?key/i;
+const SECRET_KEY = /password|passwd|hash|salt|token|secret|api.?key|authorization|cookie|credential|private.?key/i;
 
 export const sanitizeAuditValues = (value, depth = 0) => {
   if (value === null || value === undefined) return value ?? null;

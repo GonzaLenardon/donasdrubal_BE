@@ -1,0 +1,631 @@
+{
+  "version": 1,
+  "policies": {
+    "GLOBAL": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "LINKED_CLIENTS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "OWN_CLIENT": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "OWN_USER": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "OWN_RECORDS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "NOT_APPLICABLE": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "LINKED_OR_OWN_INTERNAL_REMITOS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "OWN_INTERNAL_REMITOS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "OWN_ALERTS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "OWN_RECEIVED_ALERTS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "OWN_SENT_ALERTS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "LINKED_CLIENT_NOTES": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    },
+    "LINKED_CLIENT_PRICE_LISTS": {
+      "defined": true,
+      "evaluatorImplemented": false,
+      "operationallyEnabled": false
+    }
+  },
+  "compatibility": {
+    "alertas.create": [
+      "GLOBAL",
+      "OWN_SENT_ALERTS"
+    ],
+    "alertas.delete": [
+      "GLOBAL"
+    ],
+    "alertas.generate": [
+      "GLOBAL"
+    ],
+    "alertas.update": [
+      "GLOBAL",
+      "OWN_RECEIVED_ALERTS"
+    ],
+    "alertas.view": [
+      "GLOBAL",
+      "OWN_ALERTS"
+    ],
+    "alicuotas.create": [
+      "NOT_APPLICABLE"
+    ],
+    "alicuotas.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "alicuotas.update": [
+      "NOT_APPLICABLE"
+    ],
+    "alicuotas.view": [
+      "NOT_APPLICABLE"
+    ],
+    "audit.view": [
+      "GLOBAL"
+    ],
+    "autorizaciones.view": [
+      "OWN_USER"
+    ],
+    "calibraciones.close": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "calibraciones.create": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "calibraciones.delete": [
+      "GLOBAL"
+    ],
+    "calibraciones.open": [
+      "GLOBAL"
+    ],
+    "calibraciones.pdf.cleanup": [
+      "GLOBAL"
+    ],
+    "calibraciones.pdf.email": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "calibraciones.pdf.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "calibraciones.update": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "calibraciones.upload": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "calibraciones.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "clientes.create": [
+      "GLOBAL"
+    ],
+    "clientes.delete": [
+      "GLOBAL"
+    ],
+    "clientes.engineers.assign": [
+      "GLOBAL"
+    ],
+    "clientes.price_list.assign": [
+      "GLOBAL"
+    ],
+    "clientes.type.update": [
+      "GLOBAL"
+    ],
+    "clientes.update": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "clientes.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "compras.cancel": [],
+    "compras.create": [
+      "NOT_APPLICABLE"
+    ],
+    "compras.update": [],
+    "compras.view": [
+      "NOT_APPLICABLE"
+    ],
+    "dashboards.client.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "dashboards.totals.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "dashboards.user.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "depositos.create": [
+      "NOT_APPLICABLE"
+    ],
+    "depositos.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "depositos.update": [
+      "NOT_APPLICABLE"
+    ],
+    "depositos.view": [
+      "NOT_APPLICABLE"
+    ],
+    "descuentos.apply_mass": [
+      "GLOBAL"
+    ],
+    "descuentos.client_list.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "descuentos.create": [
+      "GLOBAL"
+    ],
+    "descuentos.delete": [
+      "GLOBAL"
+    ],
+    "descuentos.update": [
+      "GLOBAL"
+    ],
+    "descuentos.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "facturas.available.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "facturas.cancel": [
+      "GLOBAL"
+    ],
+    "facturas.create": [
+      "GLOBAL"
+    ],
+    "facturas.quote": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "facturas.update_data": [
+      "GLOBAL"
+    ],
+    "facturas.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "informes.crm.generate": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "informes.resumen.generate": [
+      "GLOBAL"
+    ],
+    "jornadas.close": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "jornadas.create": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "jornadas.delete": [
+      "GLOBAL"
+    ],
+    "jornadas.open": [
+      "GLOBAL"
+    ],
+    "jornadas.update": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "jornadas.upload": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "jornadas.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "listas_precios.create": [
+      "GLOBAL"
+    ],
+    "listas_precios.delete": [
+      "GLOBAL"
+    ],
+    "listas_precios.items.create": [
+      "GLOBAL"
+    ],
+    "listas_precios.items.delete": [
+      "GLOBAL"
+    ],
+    "listas_precios.items.update": [
+      "GLOBAL"
+    ],
+    "listas_precios.items.view": [
+      "GLOBAL",
+      "LINKED_CLIENT_PRICE_LISTS"
+    ],
+    "listas_precios.update": [
+      "GLOBAL"
+    ],
+    "listas_precios.view": [
+      "GLOBAL",
+      "LINKED_CLIENT_PRICE_LISTS"
+    ],
+    "maquinas.create": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "maquinas.delete": [
+      "GLOBAL"
+    ],
+    "maquinas.update": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "maquinas.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "maquinas_tipos.create": [
+      "NOT_APPLICABLE"
+    ],
+    "maquinas_tipos.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "maquinas_tipos.update": [
+      "NOT_APPLICABLE"
+    ],
+    "maquinas_tipos.view": [
+      "NOT_APPLICABLE"
+    ],
+    "marcas.create": [
+      "NOT_APPLICABLE"
+    ],
+    "marcas.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "marcas.update": [
+      "NOT_APPLICABLE"
+    ],
+    "marcas.view": [
+      "NOT_APPLICABLE"
+    ],
+    "muestras.close": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "muestras.create": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "muestras.delete": [
+      "GLOBAL"
+    ],
+    "muestras.open": [
+      "GLOBAL"
+    ],
+    "muestras.report": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "muestras.update": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "muestras.upload": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "muestras.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "notas.create": [
+      "GLOBAL",
+      "LINKED_CLIENT_NOTES"
+    ],
+    "notas.delete": [
+      "GLOBAL"
+    ],
+    "notas.update": [
+      "GLOBAL"
+    ],
+    "notas.view": [
+      "GLOBAL",
+      "LINKED_CLIENT_NOTES"
+    ],
+    "permissions.create": [],
+    "permissions.delete": [],
+    "permissions.update": [],
+    "permissions.view": [],
+    "pozos.create": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "pozos.delete": [
+      "GLOBAL"
+    ],
+    "pozos.report": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "pozos.update": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "pozos.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "prefacturas.convert": [
+      "GLOBAL"
+    ],
+    "prefacturas.create": [
+      "GLOBAL"
+    ],
+    "prefacturas.release": [
+      "GLOBAL"
+    ],
+    "prefacturas.reserve": [
+      "GLOBAL"
+    ],
+    "prefacturas.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "presentaciones.create": [
+      "NOT_APPLICABLE"
+    ],
+    "presentaciones.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "presentaciones.update": [
+      "NOT_APPLICABLE"
+    ],
+    "presentaciones.view": [
+      "NOT_APPLICABLE"
+    ],
+    "productos.create": [
+      "NOT_APPLICABLE"
+    ],
+    "productos.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "productos.image.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "productos.image.update": [
+      "NOT_APPLICABLE"
+    ],
+    "productos.update": [
+      "NOT_APPLICABLE"
+    ],
+    "productos.view": [
+      "NOT_APPLICABLE"
+    ],
+    "prospectos.convert": [
+      "GLOBAL"
+    ],
+    "prospectos.create": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "prospectos.invite": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "prospectos.update": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "prospectos.view": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "proveedores.create": [
+      "NOT_APPLICABLE"
+    ],
+    "proveedores.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "proveedores.update": [
+      "NOT_APPLICABLE"
+    ],
+    "proveedores.view": [
+      "NOT_APPLICABLE"
+    ],
+    "remitos.cancel": [
+      "GLOBAL"
+    ],
+    "remitos.catalog.view": [
+      "NOT_APPLICABLE"
+    ],
+    "remitos.confirm": [
+      "GLOBAL"
+    ],
+    "remitos.create": [
+      "GLOBAL",
+      "LINKED_CLIENTS"
+    ],
+    "remitos.create_internal": [
+      "GLOBAL",
+      "OWN_INTERNAL_REMITOS"
+    ],
+    "remitos.files.create": [
+      "GLOBAL",
+      "LINKED_OR_OWN_INTERNAL_REMITOS"
+    ],
+    "remitos.files.delete": [
+      "GLOBAL"
+    ],
+    "remitos.files.view": [
+      "GLOBAL",
+      "LINKED_OR_OWN_INTERNAL_REMITOS"
+    ],
+    "remitos.missing.view": [
+      "GLOBAL",
+      "LINKED_OR_OWN_INTERNAL_REMITOS"
+    ],
+    "remitos.photo.update": [
+      "GLOBAL"
+    ],
+    "remitos.view": [
+      "GLOBAL",
+      "LINKED_OR_OWN_INTERNAL_REMITOS"
+    ],
+    "role_permissions.assign": [],
+    "role_permissions.revoke": [],
+    "role_permissions.view": [],
+    "roles.create": [],
+    "roles.delete": [],
+    "roles.update": [],
+    "roles.view": [
+      "NOT_APPLICABLE"
+    ],
+    "rubros.create": [
+      "NOT_APPLICABLE"
+    ],
+    "rubros.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "rubros.update": [
+      "NOT_APPLICABLE"
+    ],
+    "rubros.view": [
+      "NOT_APPLICABLE"
+    ],
+    "stock.adjust": [],
+    "stock.movements.view": [
+      "NOT_APPLICABLE"
+    ],
+    "stock.view": [
+      "NOT_APPLICABLE"
+    ],
+    "subrubros.create": [
+      "NOT_APPLICABLE"
+    ],
+    "subrubros.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "subrubros.update": [
+      "NOT_APPLICABLE"
+    ],
+    "subrubros.view": [
+      "NOT_APPLICABLE"
+    ],
+    "tipo_clientes.view": [
+      "NOT_APPLICABLE"
+    ],
+    "tipo_servicios.create": [
+      "NOT_APPLICABLE"
+    ],
+    "usuarios.create": [
+      "GLOBAL"
+    ],
+    "usuarios.delete": [],
+    "usuarios.engineers.view": [
+      "GLOBAL"
+    ],
+    "usuarios.password.change": [
+      "OWN_USER"
+    ],
+    "usuarios.roles.assign": [
+      "GLOBAL"
+    ],
+    "usuarios.roles.view": [
+      "GLOBAL"
+    ],
+    "usuarios.selectors.view": [
+      "GLOBAL"
+    ],
+    "usuarios.self.update": [
+      "OWN_USER"
+    ],
+    "usuarios.self.view": [
+      "OWN_USER"
+    ],
+    "usuarios.update": [
+      "GLOBAL"
+    ],
+    "usuarios.view": [
+      "GLOBAL"
+    ],
+    "usuarios.view_detail": [
+      "GLOBAL"
+    ],
+    "variantes.active.toggle": [
+      "NOT_APPLICABLE"
+    ],
+    "variantes.create": [
+      "NOT_APPLICABLE"
+    ],
+    "variantes.delete": [
+      "NOT_APPLICABLE"
+    ],
+    "variantes.ranking.update": [
+      "NOT_APPLICABLE"
+    ],
+    "variantes.update": [
+      "NOT_APPLICABLE"
+    ],
+    "variantes.view": [
+      "NOT_APPLICABLE"
+    ]
+  }
+}

@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import { commercialAccounts } from '../services/commercialAccounts.js';
+import { administrativeResponse } from './administrativeHttp.js';
 import { Op } from 'sequelize';
 import db from '../config/database.js';
 import Clientes from '../models/clientes.js';
@@ -151,24 +153,8 @@ export const actualizarProspecto = async (req, res) => {
   }
 };
 
-export const convertirProspecto = async (req, res) => {
-  if (!isAdmin(req)) {
-    return res.status(403).json({ ok: false, mensaje: 'Solo un administrador puede convertir prospectos en clientes' });
-  }
-  const transaction = await db.transaction();
-  try {
-    const prospecto = await findScoped(req, req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
-    if (!prospecto) { await transaction.rollback(); return res.status(404).json({ ok: false, mensaje: 'Prospecto no encontrado' }); }
-    await prospecto.update({ tipo_registro: 'cliente', estado: 'Activo' }, { transaction });
-    await ClienteInvitaciones.update({ estado: 'expirado' }, { where: { cliente_id: prospecto.id, estado: 'pendiente', usado_at: null }, transaction });
-    await transaction.commit();
-    return res.json({ ok: true, mensaje: 'Prospecto convertido en cliente', cliente: prospecto });
-  } catch (error) {
-    await transaction.rollback();
-    console.error('Error al convertir prospecto:', error);
-    return res.status(500).json({ ok: false, mensaje: 'Error al convertir prospecto' });
-  }
-};
+export const convertirProspecto = (req, res) => administrativeResponse(res,
+  () => commercialAccounts.convert(req.user?.id, req.params.id, req.body ?? {}));
 
 export const crearInvitacion = async (req, res) => {
   const forbidden = requireAllowedRole(req, res);

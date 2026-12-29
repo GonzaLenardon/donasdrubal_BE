@@ -2,7 +2,8 @@
 
 **Proyecto:** Don Asdrúbal CRM  
 **Fecha:** 2026-12-22  
-**Etapa:** consolidación documental previa a implementación; sin cambios técnicos.  
+**Etapa:** modelo B simplificado aprobado y M0 de desarrollo solo lectura completado el 2026-12-28; sin implementación.
+
 **Fuente única de catálogo y asignaciones:** [authorization-design.md, sección 3.29](authorization-design.md#329-catálogo-normalizado-de-permisos).
 
 ## 1. Objetivo y alcance
@@ -11,7 +12,7 @@ Consolidar las aprobaciones generales y de siete bloques recibidas del responsab
 
 Se leyeron íntegramente [la auditoría backend](authorization-audit.md), el diseño anterior y [la auditoría frontend](../../donasdrubal_FE/docs/authorization-frontend-audit.md). Las auditorías permanecen como evidencia histórica sin modificaciones; las nuevas aprobaciones prevalecen sobre sus preguntas pendientes y no se presentan como comportamiento implementado. El código se utilizó únicamente para las verificaciones puntuales indicadas en secciones 9, 11 y 13.
 
-En la consolidación original se autorizaron este archivo y authorization-design.md. En etapa 3.1 también se autoriza crear authorization-data-model.md; este documento funcional y el diseño solo se actualizan para registrar las nuevas ratificaciones. No se cambian modelos, controladores, rutas, middleware, componentes, dependencias, migraciones ni base de datos.
+En la consolidación original se autorizaron este archivo y authorization-design.md. En etapa 3.1 se autorizó authorization-data-model.md; la actualización del 2026-12-28 comprende esos mismos tres documentos para registrar B simplificada, la administración restringida y el M0 autorizado de solo lectura. No se cambian modelos, controladores, rutas, middleware, componentes, dependencias, migraciones ni base de datos.
 
 ## 2. Decisiones generales aprobadas — DF-GENERAL
 
@@ -27,7 +28,7 @@ Se utilizan G, V, P, S y No conforme al diseño. No son necesariamente valores f
 
 **Superadmin:** identificador técnico SUPERADMIN, resuelto desde backend; todos los permisos actuales/futuros y alcance global, sin asignaciones individuales. Está sujeto a autenticación, integridad, transacciones, reglas de negocio y auditoría. Solo Superadmin puede asignar/revocar este rol y operar sobre cuentas Superadmin. No equivale al nombre visible ni a un ID numérico fijo; su representación técnica aún no existe en Roles.
 
-**Administrador:** solo permisos asignados, con alcance global para las acciones correspondientes. Administra usuarios comunes y asigna roles comunes bajo controles de delegación. No elimina usuarios, no administra catálogo de permisos/asignaciones permiso-rol, no crea/modifica/elimina roles y no modifica cuentas Superadmin ni asigna/revoca ese rol. Esos límites incluyen vías indirectas y roles compuestos, no solo pantallas. La posibilidad de configurar asignaciones posteriormente no elimina estas invariantes.
+**Administrador:** solo permisos asignados, con alcance global para las acciones correspondientes. Administra usuarios comunes y solo asigna INGENIERO/CLIENTE con la protección central conservadora aprobada el 2026-12-28; no asigna ADMINISTRADOR/SUPERADMIN ni personalizados, no modifica alcances ni cuentas privilegiadas. No elimina usuarios, no administra catálogo de permisos/asignaciones permiso-rol, no crea/modifica/elimina roles y no modifica cuentas Superadmin ni asigna/revoca ese rol. Esos límites incluyen vías indirectas y roles compuestos, no solo pantallas. La posibilidad de configurar asignaciones posteriormente no elimina estas invariantes.
 
 **Ingeniero:** permisos asignados, registros de clientes vinculados mediante ClienteIngenieros; lectura global mínima de catálogos/disponibilidad/stock cuando corresponda, sin costos de adquisición ni información sensible de proveedores. Usar un selector no concede privilegios administrativos. No se presume propiedad por haber sido responsable técnico de un registro.
 
@@ -39,7 +40,7 @@ Los cuatro son roles iniciales configurables, no matrices hardcodeadas en contro
 
 ### 4.1. DF-B1 — Usuarios y seguridad
 
-Superadmin y Administrador consultan, crean y editan usuarios comunes. Solo Superadmin elimina usuarios y administra roles, catálogo de permisos y asignaciones permiso-rol. Administrador consulta roles comunes y puede asignarlos dentro de límites de delegación; no puede autoasignarse roles ni alterar su propia autorización.
+Superadmin y Administrador consultan, crean y editan usuarios comunes. Solo Superadmin elimina usuarios y administra roles, catálogo de permisos y asignaciones permiso-rol. Administrador consulta roles comunes y solo asigna INGENIERO/CLIENTE dentro del techo central aprobado; no puede autoasignarse roles, asignar privilegiados/personalizados ni alterar su propia autorización. Revisar todos los roles del objetivo y proteger cuentas privilegiadas también ante edición de email/credenciales.
 
 Todos los usuarios con permisos propios asignados pueden consultar/editar su perfil y cambiar su contraseña, mediante permisos específicos de autoservicio y operaciones que excluyen roles/permisos. No se concede usuarios.update administrativo al Ingeniero/Cliente para cumplirlo. La capacidad está aprobada; los contratos específicos de perfil aún son futuros.
 
@@ -123,13 +124,13 @@ La autorización mantiene la procedencia de cada concesión (rol, permiso, alcan
 
 El caso de aceptación ineludible es consulta global desde un rol más modificación vinculada desde otro: solo consulta será global. Tampoco se usa catálogo/stock S de un rol para saltar la restricción de cliente de otro. Las políticas de campos forman parte de la concesión; no se pierde ese límite al combinar roles.
 
-Superadmin es la única excepción automática de alcance global. Sigue respetando reglas de negocio y contrato (por ejemplo perfil propio refiere al sujeto y no se transforma en editor de otras cuentas). La representación persistente de concesiones/políticas debe cerrarse antes de implementación; role_permissions por sí solo no debe convertirse en una lista plana que pierda el alcance asociado.
+Superadmin es la única excepción automática de alcance global. Sigue respetando reglas de negocio y contrato (por ejemplo perfil propio refiere al sujeto y no se transforma en editor de otras cuentas). La representación aprobada el 2026-12-28 es role_permissions.scope_code VARCHAR(64), una concesión por rol/permiso, sin default GLOBAL; compatibilidad y evaluador en registro central backend, sin tablas adicionales. Ausencia/desconocimiento/incompatibilidad/no implementación deniega.
 
 ## 7. Administración futura desde frontend
 
 Superadmin tendrá administración de roles, consulta/mantenimiento del catálogo técnico, asignación/revocación de permisos existentes, administración multirrol de usuarios y consulta de autorizaciones efectivas. El catálogo se define controladamente en backend: el mantenimiento de permissions.create/update/delete no permite renombrar IDs desde UI ni suponer que un nombre nuevo habilita funcionalidad.
 
-Administrador consultará roles comunes y asignará los expresamente delegables a usuarios comunes bajo verificación backend. No cambia su propia autorización, no toca cuentas con SUPERADMIN y no puede usar un rol personalizado que reúna capacidades o alcances superiores. El límite de delegación es una política de seguridad administrada por Superadmin, no un filtro de nombres de roles en frontend.
+Administrador consultará roles comunes y solo asignará INGENIERO/CLIENTE a cuentas comunes ajenas. No asigna ADMINISTRADOR/SUPERADMIN ni personalizados, no cambia su propia autorización ni toca cuentas privilegiadas, tampoco mediante email/credenciales. Un registro central conserva un techo de concesiones/scopes/restricciones de esos dos roles, derivado de 3.29; si SA amplía el rol o el actor perdió cobertura, se deniega la delegación. Se evalúan todos los roles de la cuenta y el resultado en transacción, sin motor genérico ni flag persistente. Solo Superadmin configura políticas de alcance compatibles; la UI no crea reglas ejecutables.
 
 Todos consultan/modifican perfil y contraseña propios con contratos separados. Consulta detallada de autorizaciones de otros usuarios solo para Superadmin; cualquier respuesta propia informa límites por permiso, sin exponer relaciones ajenas. El módulo RBAC, selectores limitados y perfil autoservicio no existen actualmente; sus futuros contratos se indican como F en diseño 3.29.
 
@@ -190,7 +191,7 @@ El cruce documental deja 210 combinaciones activas distintas: 198 bajo permisos 
 | PC-AUX | Contratos mínimos de selectores, introspección propia y tipo_clientes mínimo son consolidación técnica-funcional para evitar asignaciones administrativas auxiliares. No hay rutas nuevas implementadas. |
 | DF-CONVERSION | Ratificada transacción atómica de conversión/cuenta/Cliente/vínculo/ingenieros/invitaciones, titularidad previa y comunicaciones tras commit. Conciliar user_id creador/legado sin inferencias ambiguas. |
 | DF-BORRADO | Ratificada separación: no eliminar Users/UserRoles al borrar cliente, retirar acceso comercial al eliminado, conservar historia; borrado posterior de usuario solo SA por operación independiente. |
-| R-RBAC / R-DELEGACION | Propuestas de bloqueo de borrados con relaciones y lista/techo de roles delegables requieren concretar representación y validación. Las prohibiciones de escalamiento y tocar Superadmin ya son obligatorias. |
+| R-RBAC / R-DELEGACION | Simplificación aprobada 2026-12-28: A solo asigna INGENIERO/CLIENTE con techo central cerrado, revisión de actor/objetivo/conjunto y transacción; no privilegiados/personalizados ni edición de grants/scopes. Borrados conservan integridad, vigencia y prohibiciones de escalamiento. |
 
 Los positivos PC-3/4/AUX continúan pendientes y no se generan/activan. R-5/6/7 ya están ratificados; sus No y restricciones se conservan. La aprobación funcional no sustituye la implementación ni activa funcionalidades F. El estado/origen de la fila de diseño será la referencia de esa ratificación. No se mantendrá una matriz de aprobaciones paralela. Puede avanzar el diseño técnico de lo explícito sin convertir los pendientes en permisos por defecto.
 
@@ -199,17 +200,17 @@ Los positivos PC-3/4/AUX continúan pendientes y no se generan/activan. R-5/6/7 
 | Pendiente | Validación necesaria y tratamiento entretanto |
 |---|---|
 | Conversión de prospectos | Momento atómico ratificado por DF-CONVERSION. Pendiente conciliación técnica de user_id creador/legado y duplicados; verificar titularidad sin reasociaciones ambiguas. |
-| Cliente sin cuenta/vínculos múltiples | Verificar cardinalidad y datos vigentes por Clientes.user_id en la etapa técnica autorizada; denegar pertenencia ambigua y no elegir primer registro. No se consultó base aquí. |
+| Identidad comercial | M0 del 2026-12-28 no encontró propietarios inexistentes ni varios clientes vigentes por usuario. Un cliente tiene propietario Administrador sin rol Cliente: revisar intención/titularidad, sin asignar ni reasociar automáticamente. Los conteos no prueban titularidad. |
 | Borrado de cliente | Separación y conservación de Users/UserRoles ratificadas. Pendiente aprobación del tratamiento físico del vínculo histórico y restauración en authorization-data-model.md; sin cascadas destructivas. |
 | Ratificaciones bloques 5–7 | R-5/6/7 aprobadas en etapa 3.1, con los mismos No, campos, estados y alcances. Solo resta implementación/verificación técnica; PC-3/4/AUX no se ratifican. |
-| Delegación de roles comunes | Definir lista/techo de capacidades y alcances delegables en servidor, sin renombrar poderes elevados como rol común. Prohibir autoasignación y cuentas SA desde el inicio. |
-| Política por concesión multirrol | Elegir representación persistente de rol-permiso-alcance-restricciones que permita configuraciones posteriores sin ampliar otra acción; no usar máximo alcance del usuario. |
+| Administración restringida | Criterio aprobado: solo INGENIERO/CLIENTE para A, con techo central derivado y denegación ante ampliación/ambigüedad; no motor genérico. Falta implementarlo y probarlo, no elegir otra arquitectura. |
+| Política por concesión multirrol | B aprobada: scope_code en cada RolePermission y registro backend de compatibilidad/evaluadores. Falta implementación; no usar máximo alcance del usuario. |
 | Endpoints futuros y defectos existentes | Diseñar contratos F, corregir controladores administrativos señalados en auditoría y separación del payload multirrol/perfil. No habilitar rutas con defectos solo por tener permisos documentados. |
 | Campos y contenidos | Validar allowlist general de clientes/perfil, proyección de costos/proveedores, clasificación de informes finalizados, adjuntos publicables C y notas internas. Denegar campos/edición/publicación sensible no aprobados. |
 | Archivos y cron | Confirmar despliegue de cookie/baseURL/preview y protección de uploads; scheduler debe usar autenticación de servicio separada. No conservar URL pública permanente. |
 | Operaciones futuras de stock/compras | Precisar modificación/anulación/ajuste, concurrencia, motivos y movimientos. No inventar que existe UI/endpoint o conceder ajustes a Ingeniero. |
-| Integridad del catálogo y transición | Preparar plan idempotente, conciliación de AUDIT_READ, unicidad/relaciones sin borrar asignaciones personalizadas; no realizar migración en esta etapa. |
-| Bootstrap y ciclo de cuenta SA | Elegir persistencia del código técnico, inicialización del primero y cobertura de restauración/desactivación/borrado/cascadas, con pruebas concurrentes. Usuario activo actual ya está verificado por deletedAt. |
+| Integridad del catálogo y transición | M0 y secuencia concreta documentados en el modelo: conservar ID 1 al conciliar AUDIT_READ, 174 canónicos y grants iniciales versionados por SequelizeMeta. Resolver 1 UserRole huérfano y 6 vínculos a 3 clientes inexistentes antes de sus FK, sin reparación automática. |
+| Bootstrap y ciclo de cuenta SA | roles.codigo ya está definido por B; conservar protección concurrente de bajas/restauraciones. Bootstrap e identificación del primer usuario siguen fuera de esta tarea y requieren etapa autorizada posterior. Usuario activo se verifica por deletedAt. |
 
 ## 14. Criterios de aceptación y entrega documental
 
@@ -229,3 +230,7 @@ Archivos de entrega: este documento nuevo y authorization-design.md actualizado.
 ### Registro de etapa 3.1 — 2026-12-22
 
 Ratificaciones: DF-CONVERSION, DF-BORRADO y R-5/6/7 con origen histórico PC-5/6/7. No cambian las asignaciones, restricciones ni estados A/F de 3.29; no se ratifican PC-3/4/AUX. La evidencia y la entrega de la consolidación original descritas arriba son históricas. El [modelo de datos y migraciones propuesto](authorization-data-model.md) requiere aprobación técnica antes de etapa 3.2 y no se presenta como implementado.
+
+### Simplificación aprobada y diagnóstico — 2026-12-28
+
+Se aprueban B, roles.codigo y role_permissions.scope_code sin nuevas tablas RBAC; permisos/scopes validados centralmente, una concesión por par y efecto en siguiente solicitud. Superadmin configura alcances compatibles; A solo asigna INGENIERO/CLIENTE con techo cerrado y controles de cuentas/credenciales, sin flags ni delegación genérica. SequelizeMeta controla las migraciones de inicialización, sin sincronización al arrancar ni reponer revocaciones. M0 de desarrollo se ejecutó tras confirmación expresa, solo lectura; no se implementó bootstrap ni se modificaron datos. El catálogo, ratificaciones DF-CONVERSION/DF-BORRADO/R-5/6/7 y pendientes PC-3/4/AUX se conservan. El modelo contiene evidencia física, mapeo y bloqueos; las entregas y límites anteriores son históricos.

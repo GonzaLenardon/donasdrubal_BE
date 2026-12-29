@@ -20,6 +20,10 @@ Roles.init(
       primaryKey: true,
       autoIncrement: true,
     },
+    codigo: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
     nombre: {
       type: DataTypes.STRING(100),
       allowNull: false,

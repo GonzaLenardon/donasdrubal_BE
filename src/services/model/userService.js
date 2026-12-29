@@ -1,47 +1,6 @@
-import Users from '../../models/users.js';
+import { fail } from '../../authorization/administrativePolicy.js';
 
-const createUser = async (userData, options = {}) => {
-  const {
-    transaction = null, //  inyección opcional
-  } = options;
-
-  const {
-    nombre,
-    cuit = userData.cuil_cuit || '00-00000000-0',
-    domicilio = userData.direccion || 'Sin domicilio',
-    email,
-    telefono,
-    datosImpositivos = 'monotributo',
-    password = userData.password || '123456',
-    rol = userData.rol || 'cliente',
-  } = userData;
-
-  const exist = await Users.findOne({
-    where: { email },
-    transaction, 
-  });
-
-  if (exist) {
-    throw new Error('El usuario ya existe con ese email');
-  }
-
-  const newUser = await Users.create(
-    {
-      nombre,
-      cuit,
-      domicilio,
-      email,
-      telefono,
-      datosImpositivos,
-      password,
-      rol,
-    },
-    {
-      transaction, 
-    }
-  );
-
-  return newUser;
-};
-
-export { createUser };  
+// El helper anterior carecía de actor y creaba cuentas con contraseña fija.
+// No aceptar un actor numérico arbitrario como sustituto de autenticación.
+export const createUser = async () => fail('OFFLINE_ADMIN_CONTEXT_REQUIRED',
+  'Usar el flujo administrativo autenticado o la provisión comercial controlada', 403);

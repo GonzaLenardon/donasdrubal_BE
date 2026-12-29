@@ -1,292 +1,31 @@
-// import Users from '../models/users.js';
-import { createUser } from '../services/model/userService.js';
-import { Users, Roles, UserRoles, db } from '../models/index.js';
+import { Users, Roles } from '../models/index.js';
 import jwt from 'jsonwebtoken';
 import AuditLogService from '../services/AuditLogService.js';
+import { administrativeSecurity as security } from '../services/administrativeSecurity.js';
+import { administrativeResponse, requestId } from './administrativeHttp.js';
 
-const pruebaUser = async (req, res) => {
-  console.log('haber que nos llega', req);
-  return res.status(200).send('hola USUARIO QUERIDO');
-};
+const addUser = (req, res) => administrativeResponse(res, () => security.createUser(req.user?.id, req.body), {
+  status: 201, wrap: (data) => ({ message: 'Usuario creado exitosamente', data }),
+});
+const updateUser = (req, res) => administrativeResponse(res, () => security.updateUser(req.user?.id, requestId(req, 'id'), req.body), {
+  wrap: () => ({ message: 'Usuario actualizado exitosamente' }),
+});
+const allUsers = (req, res) => administrativeResponse(res, () => security.listUsers(req.user?.id), {
+  wrap: (data) => ({ message: 'Usuarios obtenidos correctamente', data }),
+});
+const getUser = (req, res) => administrativeResponse(res, () => security.listUsers(req.user?.id, requestId(req, 'user_id')), {
+  wrap: (data) => ({ message: 'Usuario obtenido correctamente', data }),
+});
+const pruebaUser = (req, res) => res.status(200).json({ message: 'Servicio de usuarios' });
 
-const addUser = async (req, res) => {
-  console.log('userController: body->', req.body);
-
-  try {
-    const t = await db.transaction();
-    const { nombre, email, telefono, role_id } = req.body;
-    const password = req.body.password || '123456';
-
-    if (!role_id) {
-      return res.status(400).json({
-        error: 'Debe indicar un role_id para el usuario',
-      });
-    }
-
-    const userExist = await Users.findOne({ where: { email }, transaction: t });
-
-    if (userExist) {
-      return res.status(400).json({ error: 'Usuario ya existente' });
-    }
-
-    const resp = await Users.create(
-      {
-        nombre,
-        email,
-        telefono,
-        password,
-      },
-      { transaction: t },
-    );
-
-    // Crear relación user_roles
-    await UserRoles.create(
-      {
-        user_id: resp.id, //new user_id
-        role_id: role_id,
-      },
-      { transaction: t },
-    );
-
-    //Confirmar transacción
-    await t.commit();
-    return res.status(201).json({
-      message: 'Usuario creado exitosamente',
-      data: resp,
-    });
-  } catch (error) {
-    await t.rollback();
-    console.error('Error al agregar usuario:', error);
-    return res.status(500).json({
-      error: 'Error en el servidor',
-      details: error.message,
-    });
-  }
-};
-
-/*  const updateUser = async (req, res) => {
-    try {
-      const {
-        id,
-        nombre,
-        rol,
-        email,
-        telefono,
-        datosImpositivos,
-        cuit,
-        domicilio,
-      } = req.body;
-
-      const user = await Users.findOne({ where: { id } });
-
-      if (!user) {
-        return res.status(400).json({ error: 'Usuario no registrado' });
-      }
-
-      await Users.update(
-        { nombre, rol, email, telefono, datosImpositivos, cuit, domicilio },
-        { where: { id } }
-      );
-
-      return res
-        .status(200)
-        .json({ message: 'Usuario actualizado exitosamente' });
-    } catch (error) {
-      console.error('Error al actualizar usuario:', error);
-      return res.status(500).json({
-        error: 'Error en el servidor',
-        details: error.message,
-      });
-    }
-  }; */
-/* const updateUser = async (req, res) => {
-  const t = await db.transaction();
-
-  try {
-    const { id, nombre, email, telefono, role_id } = req.body;
-
-    console.log('body', req.body);
-
-    const user = await Users.findByPk(id, { transaction: t });
-
-    if (!user) {
-      await t.rollback();
-      return res.status(400).json({ error: 'Usuario no registrado' });
-    }
-
-    // 1️⃣ Update datos del usuario
-    await user.update({ nombre, email, telefono }, { transaction: t });
-
-    // 2️⃣ Update rol
-    if (role_id) {
-      const userRole = await UserRoles.findOne({
-        where: { user_id: id },
-        transaction: t,
-      });
-
-      if (userRole) {
-        await userRole.update({ role_id }, { transaction: t });
-      } else {
-        await UserRoles.create({ user_id: id, role_id }, { transaction: t });
-      }
-    }
-
-    await t.commit();
-
-    return res.status(200).json({
-      message: 'Usuario actualizado exitosamente',
-    });
-  } catch (error) {
-    await t.rollback();
-    console.error('Error al actualizar usuario:', error);
-
-    return res.status(500).json({
-      error: 'Error en el servidor',
-      details: error.message,
-    });
-  }
-}; */
-
-const updateUser = async (req, res) => {
-  const t = await db.transaction();
-  try {
-    const { id, nombre, email, telefono, role_id, password } = req.body;
-
-    const user = await Users.findOne({ where: { id } });
-
-    if (!user) {
-      return res.status(400).json({ error: 'Usuario no registrado' });
-    }
-    const role = await Roles.findByPk(role_id);
-    if (!role) return res.status(400).json({ error: 'Rol no registrado' });
-
-    const updateData = { nombre, email, telefono };
-
-    if (password) {
-      updateData.password = password;
-    }
-    await user.update(updateData, { transaction: t });
-
-    await user.setRoles([role_id], { transaction: t });
-    await t.commit();
-    return res
-      .status(200)
-      .json({ message: 'Usuario actualizado exitosamente' });
-  } catch (error) {
-    await t.rollback();
-    console.error('Error al actualizar usuario:', error);
-    return res.status(500).json({
-      error: 'Error en el servidor',
-      details: error.message,
-    });
-  }
-};
-
-const allUsers = async (req, res) => {
-  console.log('Usuario que hace la petición:', req.user.email);
-
-  try {
-    const resp = await Users.findAll({
-      attributes: ['id', 'nombre', 'email', 'telefono'],
-      include: {
-        model: Roles,
-        as: 'roles',
-        attributes: ['id', 'nombre'],
-        through: { attributes: [] },
-      },
-    });
-
-    return res.status(200).json({
-      message: 'Usuarios obtenidos correctamente',
-      data: resp,
-    });
-  } catch (error) {
-    console.error('Error al obtener usuarios:', error);
-    return res.status(500).json({
-      error: 'Error en el servidor',
-      details: error.message,
-    });
-  }
-};
-
-/* const allIngenieros = async (req, res) => {
-  console.log('Usuario que hace la petición:', req.user.email);
-
-  try {
-
-
-
-
-    const ingenieros = await Users.findAll({
-      where: { rol: 'ingeniero' },
-      attributes: ['id', 'nombre'], // opcional
-    });
-
-    return res.status(200).json({
-      message: 'Usuarios ingenieros obtenidos correctamente',
-      data: ingenieros,
-    });
-  } catch (error) {
-    console.error('Error al obtener usuarios ingenieros:', error);
-    return res.status(500).json({
-      error: 'Error en el servidor',
-      details: error.message,
-    });
-  }
-}; */
-
+// Selector heredado de negocio: no habilita administración ni se amplía aquí.
 const allIngenieros = async (req, res) => {
-  console.log('Usuario que hace la petición:', req.user.email);
-
   try {
-    const ingenieros = await Users.findAll({
-      attributes: ['id', 'nombre'],
-      include: [
-        {
-          model: Roles,
-          as: 'roles',
-          attributes: [], // no necesito devolver el rol, solo filtrar
-          where: {
-            nombre: 'Ingeniero',
-          },
-          through: { attributes: [] },
-        },
-      ],
-    });
-
-    return res.status(200).json({
-      message: 'Usuarios ingenieros obtenidos correctamente',
-      data: ingenieros,
-    });
-  } catch (error) {
-    console.error('Error al obtener usuarios ingenieros:', error);
-    return res.status(500).json({
-      error: 'Error en el servidor',
-      details: error.message,
-    });
-  }
-};
-
-const getUser = async (req, res) => {
-  const { user_id } = req.params;
-
-  try {
-    const resp = await Users.findOne({ where: { user_id } });
-
-    if (!resp) {
-      return res.status(404).json({ error: 'Usuario no encontrado' });
-    }
-
-    return res.status(200).json({
-      message: 'Usuario obtenido correctamente',
-      data: resp,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: 'Error en el servidor',
-      details: error.message,
-    });
-  }
+    const resp = await Users.findAll({ attributes: ['id', 'nombre'], include: [{
+      model: Roles, as: 'roles', attributes: [], where: { codigo: 'INGENIERO' }, through: { attributes: [] },
+    }] });
+    return res.status(200).json({ message: 'Usuarios ingenieros obtenidos correctamente', data: resp });
+  } catch { return res.status(500).json({ error: 'Error al obtener ingenieros' }); }
 };
 
 const login = async (req, res) => {

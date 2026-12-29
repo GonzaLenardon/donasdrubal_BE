@@ -1,0 +1,5230 @@
+{
+  "version": 1,
+  "source": {
+    "document": "docs/authorization-design.md",
+    "section": "3.29",
+    "revision": "2026-12-29"
+  },
+  "permissions": [
+    {
+      "code": "alertas.create",
+      "description": "Crear alerta",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMUNICACIONES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "R-7",
+          "scopeCode": "OWN_SENT_ALERTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "alertas.delete",
+      "description": "Eliminar alerta",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMUNICACIONES-SENSIBLES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "alertas.generate",
+      "description": "Generar alertas por servicios",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CAMPANAS",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "alertas.update",
+      "description": "Modificar alerta",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMUNICACIONES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "R-7",
+          "scopeCode": "OWN_RECEIVED_ALERTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "R-7",
+          "scopeCode": "OWN_RECEIVED_ALERTS"
+        }
+      }
+    },
+    {
+      "code": "alertas.view",
+      "description": "Consultar alertas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMUNICACIONES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "R-7",
+          "scopeCode": "OWN_ALERTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "R-7",
+          "scopeCode": "OWN_ALERTS"
+        }
+      }
+    },
+    {
+      "code": "alicuotas.create",
+      "description": "Crear alícuotas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "R-6",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "alicuotas.delete",
+      "description": "Eliminar alícuotas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "R-6",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "alicuotas.update",
+      "description": "Modificar alícuotas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "R-6",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "alicuotas.view",
+      "description": "Consultar alícuotas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "R-6",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "R-6",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "audit.view",
+      "description": "Consultar historial de auditoría",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-AUDIT",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "autorizaciones.view",
+      "description": "Consultar autorizaciones efectivas propias; Superadmin puede consultar otras",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-EFECTIVOS",
+      "decisionOrigin": "SA: E-G; A/I/C: PC-AUX",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "P",
+          "origin": "PC-AUX",
+          "scopeCode": "OWN_USER"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "PC-AUX",
+          "scopeCode": "OWN_USER"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "PC-AUX",
+          "scopeCode": "OWN_USER"
+        }
+      }
+    },
+    {
+      "code": "calibraciones.close",
+      "description": "Cerrar calibraciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.create",
+      "description": "Crear calibraciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.delete",
+      "description": "Eliminar calibraciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.open",
+      "description": "Reabrir calibraciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.pdf.cleanup",
+      "description": "Limpiar PDFs antiguos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-LIMPIEZA",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.pdf.email",
+      "description": "Enviar PDF por email",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-INFORMES-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.pdf.view",
+      "description": "Visualizar PDF de calibración",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-INFORMES-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "calibraciones.update",
+      "description": "Modificar calibraciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.upload",
+      "description": "Subir archivo de calibración",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "calibraciones.view",
+      "description": "Consultar calibraciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "clientes.create",
+      "description": "Crear clientes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-ALTA",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "clientes.delete",
+      "description": "Eliminar clientes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-BORRADO",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "clientes.engineers.assign",
+      "description": "Asignar/revocar ingenieros del cliente",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE; adaptación",
+      "restriction": "R-CAMPOS",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "clientes.price_list.assign",
+      "description": "Asignar lista de precios a cliente",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE; adaptación",
+      "restriction": "R-CAMPOS",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "clientes.type.update",
+      "description": "Modificar tipo de cliente",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE; adaptación",
+      "restriction": "R-CAMPOS",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "clientes.update",
+      "description": "Modificar clientes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CLIENTES",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B2",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "clientes.view",
+      "description": "Consultar clientes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CLIENTES",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B2",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B2",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "compras.cancel",
+      "description": "Anular compra y registrar reversión (reserva de diseño)",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-FUTUROS",
+      "decisionOrigin": "SA: E-G; A/I/C: PC-4 (No hasta validación)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "compras.create",
+      "description": "Crear compras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "compras.update",
+      "description": "Modificar compra sin romper trazabilidad (reserva de diseño)",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-FUTUROS",
+      "decisionOrigin": "SA: E-G; A/I/C: PC-4 (No hasta validación)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "compras.view",
+      "description": "Consultar compras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "dashboards.client.view",
+      "description": "Consultar dashboard de un cliente",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REPORTES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-7",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "R-7",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "dashboards.totals.view",
+      "description": "Consultar totales del dashboard",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REPORTES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-7",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "dashboards.user.view",
+      "description": "Consultar dashboard operativo del usuario",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REPORTES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-7",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "depositos.create",
+      "description": "Crear depósitos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "depositos.delete",
+      "description": "Eliminar depósitos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "depositos.update",
+      "description": "Modificar depósitos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "depositos.view",
+      "description": "Consultar depósitos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "descuentos.apply_mass",
+      "description": "Aplicar descuento masivo",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "descuentos.client_list.view",
+      "description": "Consultar lista de precios del cliente",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "R-6",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "descuentos.create",
+      "description": "Crear descuento",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "descuentos.delete",
+      "description": "Eliminar descuento",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "descuentos.update",
+      "description": "Modificar descuento",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "descuentos.view",
+      "description": "Consultar descuentos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "facturas.available.view",
+      "description": "Consultar remitos disponibles",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "facturas.cancel",
+      "description": "Anular factura",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL-SENSIBLE",
+      "decisionOrigin": "SA: E-G; A: R-6; I/C: E-B6 (No ante ambigüedad)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "facturas.create",
+      "description": "Crear factura",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL-SENSIBLE",
+      "decisionOrigin": "SA: E-G; A: R-6; I/C: E-B6 (No ante ambigüedad)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "facturas.quote",
+      "description": "Cotizar por ítem",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "facturas.update_data",
+      "description": "Modificar datos de factura",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL-SENSIBLE",
+      "decisionOrigin": "SA: E-G; A: R-6; I/C: E-B6 (No ante ambigüedad)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "facturas.view",
+      "description": "Consultar facturas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "informes.crm.generate",
+      "description": "Generar informe CRM configurable",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REPORTES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-7",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "informes.resumen.generate",
+      "description": "Generar resumen semanal",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REPORTES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "jornadas.close",
+      "description": "Cerrar jornadas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "jornadas.create",
+      "description": "Crear jornadas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "jornadas.delete",
+      "description": "Eliminar jornadas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "jornadas.open",
+      "description": "Reabrir jornadas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "jornadas.update",
+      "description": "Modificar jornadas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "jornadas.upload",
+      "description": "Subir archivo de jornada",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "jornadas.view",
+      "description": "Consultar jornadas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "listas_precios.create",
+      "description": "Crear listas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "listas_precios.delete",
+      "description": "Eliminar listas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "listas_precios.items.create",
+      "description": "Agregar ítems",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "listas_precios.items.delete",
+      "description": "Eliminar ítems",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "listas_precios.items.update",
+      "description": "Modificar ítems",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "listas_precios.items.view",
+      "description": "Consultar ítems de lista",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENT_PRICE_LISTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "listas_precios.update",
+      "description": "Modificar listas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "listas_precios.view",
+      "description": "Consultar listas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENT_PRICE_LISTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "maquinas.create",
+      "description": "Crear máquinas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "maquinas.delete",
+      "description": "Eliminar máquinas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "maquinas.update",
+      "description": "Modificar máquinas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "maquinas.view",
+      "description": "Consultar máquinas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "maquinas_tipos.create",
+      "description": "Crear tipos de máquina",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO-TECNICO",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B3",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "maquinas_tipos.delete",
+      "description": "Eliminar tipos de máquina",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-CATALOGO-TECNICO",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B3",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "maquinas_tipos.update",
+      "description": "Modificar tipos de máquina",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO-TECNICO",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B3",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "maquinas_tipos.view",
+      "description": "Consultar tipos de máquina",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO-TECNICO",
+      "decisionOrigin": "SA/A/I: E-B3; C: PC-3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B3",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B3",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "PC-3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "marcas.create",
+      "description": "Crear marcas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "marcas.delete",
+      "description": "Eliminar marcas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "marcas.update",
+      "description": "Modificar marcas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "marcas.view",
+      "description": "Consultar marcas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "muestras.close",
+      "description": "Cerrar muestras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "muestras.create",
+      "description": "Crear muestras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "muestras.delete",
+      "description": "Eliminar muestras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "muestras.open",
+      "description": "Reabrir muestras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "muestras.report",
+      "description": "Generar/consultar informe de muestra",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-INFORMES-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "muestras.update",
+      "description": "Modificar muestras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "muestras.upload",
+      "description": "Subir archivo de muestra",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "muestras.view",
+      "description": "Consultar muestras",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "notas.create",
+      "description": "Crear notas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-NOTAS",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-7",
+          "scopeCode": "LINKED_CLIENT_NOTES"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "notas.delete",
+      "description": "Eliminar notas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMUNICACIONES-SENSIBLES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "notas.update",
+      "description": "Modificar notas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMUNICACIONES-SENSIBLES",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "notas.view",
+      "description": "Consultar notas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-NOTAS",
+      "decisionOrigin": "SA: E-G; A/I/C: R-7",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-7",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-7",
+          "scopeCode": "LINKED_CLIENT_NOTES"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-7",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "permissions.create",
+      "description": "Crear permisos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "permissions.delete",
+      "description": "Eliminar permisos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "permissions.update",
+      "description": "Modificar permisos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "permissions.view",
+      "description": "Consultar permisos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "pozos.create",
+      "description": "Crear pozos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "pozos.delete",
+      "description": "Eliminar pozos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CERRADOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "pozos.report",
+      "description": "Generar informe de pozos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-INFORMES-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "pozos.update",
+      "description": "Modificar pozos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "pozos.view",
+      "description": "Consultar pozos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-TECNICOS",
+      "decisionOrigin": "SA/A/I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B3",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B3",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B3",
+          "scopeCode": "OWN_CLIENT"
+        }
+      }
+    },
+    {
+      "code": "prefacturas.convert",
+      "description": "Convertir prefactura en factura",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL-SENSIBLE",
+      "decisionOrigin": "SA: E-G; A: R-6; I/C: E-B6 (No ante ambigüedad)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prefacturas.create",
+      "description": "Crear prefactura",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL-SENSIBLE",
+      "decisionOrigin": "SA: E-G; A: R-6; I/C: E-B6 (No ante ambigüedad)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prefacturas.release",
+      "description": "Liberar prefactura",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL-SENSIBLE",
+      "decisionOrigin": "SA: E-G; A: R-6; I/C: E-B6 (No ante ambigüedad)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prefacturas.reserve",
+      "description": "Reservar prefactura",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL-SENSIBLE",
+      "decisionOrigin": "SA: E-G; A: R-6; I/C: E-B6 (No ante ambigüedad)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B6 (No ante ambigüedad)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prefacturas.view",
+      "description": "Consultar prefacturas",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-COMERCIAL",
+      "decisionOrigin": "SA: E-G; A/I/C: R-6",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-6",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-6",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "R-6",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "presentaciones.create",
+      "description": "Crear presentaciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "presentaciones.delete",
+      "description": "Eliminar presentaciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "presentaciones.update",
+      "description": "Modificar presentaciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "presentaciones.view",
+      "description": "Consultar presentaciones",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "productos.create",
+      "description": "Crear productos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "productos.delete",
+      "description": "Eliminar productos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "productos.image.delete",
+      "description": "Eliminar imagen de producto",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "productos.image.update",
+      "description": "Subir imagen de producto",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "productos.update",
+      "description": "Modificar productos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "productos.view",
+      "description": "Consultar productos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prospectos.convert",
+      "description": "Convertir prospecto en cliente",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CONVERSION",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prospectos.create",
+      "description": "Crear prospectos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-PROSPECTOS",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B2",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prospectos.invite",
+      "description": "Crear invitación de registro",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-PROSPECTOS",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B2",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prospectos.update",
+      "description": "Modificar prospectos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-PROSPECTOS",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B2",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "prospectos.view",
+      "description": "Consultar prospectos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-PROSPECTOS",
+      "decisionOrigin": "SA/A/I/C: E-B2",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B2",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B2",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "proveedores.create",
+      "description": "Crear proveedores",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "proveedores.delete",
+      "description": "Eliminar proveedores",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "proveedores.update",
+      "description": "Modificar proveedores",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "proveedores.view",
+      "description": "Consultar proveedores",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.cancel",
+      "description": "Cancelar remito",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS-SENSIBLES",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-5",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.catalog.view",
+      "description": "Consultar catálogo y disponibilidad específicos para remitos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO-REMITO",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "R-5",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "R-5",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.confirm",
+      "description": "Confirmar remito",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS-SENSIBLES",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-5",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.create",
+      "description": "Crear remito normal",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS",
+      "decisionOrigin": "SA/A/I/C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B5",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B5",
+          "scopeCode": "LINKED_CLIENTS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.create_internal",
+      "description": "Crear remito interno",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "R-5",
+          "scopeCode": "OWN_INTERNAL_REMITOS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.files.create",
+      "description": "Adjuntar archivos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-5",
+          "scopeCode": "LINKED_OR_OWN_INTERNAL_REMITOS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.files.delete",
+      "description": "Eliminar archivos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS-SENSIBLES",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-5",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.files.view",
+      "description": "Consultar archivos de remito",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-5",
+          "scopeCode": "LINKED_OR_OWN_INTERNAL_REMITOS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.missing.view",
+      "description": "Consultar faltantes de remitos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "R-5",
+          "scopeCode": "LINKED_OR_OWN_INTERNAL_REMITOS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.photo.update",
+      "description": "Subir foto de remito",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-REMITOS-SENSIBLES",
+      "decisionOrigin": "SA: E-G; A/I: R-5; C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "R-5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "R-5",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "remitos.view",
+      "description": "Consultar remitos",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-REMITOS",
+      "decisionOrigin": "SA/A/I/C: E-B5",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B5",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B5",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "E-B5",
+          "scopeCode": "LINKED_OR_OWN_INTERNAL_REMITOS"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B5",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "role_permissions.assign",
+      "description": "Asignar permisos a roles",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "role_permissions.revoke",
+      "description": "Revocar permisos de roles",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "role_permissions.view",
+      "description": "Consultar permisos asignados a roles",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "roles.create",
+      "description": "Crear roles",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "roles.delete",
+      "description": "Eliminar roles",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "roles.update",
+      "description": "Modificar roles",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "roles.view",
+      "description": "Consultar roles",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-RBAC",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B1",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "rubros.create",
+      "description": "Crear rubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "rubros.delete",
+      "description": "Eliminar rubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "rubros.update",
+      "description": "Modificar rubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "rubros.view",
+      "description": "Consultar rubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "stock.adjust",
+      "description": "Ajustar stock manualmente con trazabilidad (reserva de diseño)",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-FUTUROS",
+      "decisionOrigin": "SA: E-G; A/I/C: PC-4 (No hasta validación)",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "PC-4 (No hasta validación)",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "stock.movements.view",
+      "description": "Consultar movimientos de stock",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-MOVIMIENTOS",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "stock.view",
+      "description": "Consultar stock por depósito y total",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-STOCK",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "subrubros.create",
+      "description": "Crear subrubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "subrubros.delete",
+      "description": "Eliminar subrubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "subrubros.update",
+      "description": "Modificar subrubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "subrubros.view",
+      "description": "Consultar subrubros",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "tipo_clientes.view",
+      "description": "Consultar tipos de cliente",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A: E-B2; I/C: PC-AUX",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B2",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B2",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "PC-AUX",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "PC-AUX",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "tipo_servicios.create",
+      "description": "Crear tipo de servicio",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-CATALOGO-TECNICO",
+      "decisionOrigin": "SA/A: D-3.28; I/C: E-B3",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "D-3.28",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "D-3.28",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B3",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.create",
+      "description": "Crear usuarios",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-USUARIOS",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.delete",
+      "description": "Eliminar usuarios",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-USUARIOS",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.engineers.view",
+      "description": "Consultar usuarios con rol Ingeniero",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-USUARIOS",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.password.change",
+      "description": "Cambiar contraseña propia",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-PERFIL",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        }
+      }
+    },
+    {
+      "code": "usuarios.roles.assign",
+      "description": "Asignar o revocar roles de un usuario",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE; adaptación",
+      "restriction": "R-DELEGACION",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.roles.view",
+      "description": "Consultar roles de un usuario",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-USUARIOS",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.selectors.view",
+      "description": "Consultar opciones mínimas autorizadas de usuarios/responsables/destinatarios",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-SELECTORES",
+      "decisionOrigin": "SA: E-G; A/I/C: PC-AUX",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-G",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "PC-AUX",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "V",
+          "origin": "PC-AUX",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "PC-AUX",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.self.update",
+      "description": "Modificar datos del perfil propio",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-PERFIL",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        }
+      }
+    },
+    {
+      "code": "usuarios.self.view",
+      "description": "Consultar perfil propio",
+      "implementation": "FUTURE",
+      "sourceState": "F / sin UI",
+      "restriction": "R-PERFIL",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        },
+        "INGENIERO": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        },
+        "CLIENTE": {
+          "category": "P",
+          "origin": "E-B1",
+          "scopeCode": "OWN_USER"
+        }
+      }
+    },
+    {
+      "code": "usuarios.update",
+      "description": "Modificar datos del usuario",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-USUARIOS",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.view",
+      "description": "Consultar usuarios",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-USUARIOS",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "usuarios.view_detail",
+      "description": "Consultar un usuario por ID",
+      "implementation": "ACTIVE",
+      "sourceState": "A / sin UI",
+      "restriction": "R-USUARIOS",
+      "decisionOrigin": "SA/A/I/C: E-B1",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "G",
+          "origin": "E-B1",
+          "scopeCode": "GLOBAL"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B1",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "variantes.active.toggle",
+      "description": "Activar/desactivar variante",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "variantes.create",
+      "description": "Crear variantes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE defectuosa (addVariant sin importar)",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "variantes.delete",
+      "description": "Eliminar variantes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "variantes.ranking.update",
+      "description": "Modificar ranking",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "variantes.update",
+      "description": "Modificar variantes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    },
+    {
+      "code": "variantes.view",
+      "description": "Consultar variantes",
+      "implementation": "ACTIVE",
+      "sourceState": "A / FE",
+      "restriction": "R-CATALOGO",
+      "decisionOrigin": "SA/A/I/C: E-B4",
+      "assignments": {
+        "SUPERADMIN": {
+          "category": "G",
+          "origin": "E-B4",
+          "scopeCode": null
+        },
+        "ADMINISTRADOR": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "INGENIERO": {
+          "category": "S",
+          "origin": "E-B4",
+          "scopeCode": "NOT_APPLICABLE"
+        },
+        "CLIENTE": {
+          "category": "No",
+          "origin": "E-B4",
+          "scopeCode": null
+        }
+      }
+    }
+  ]
+}

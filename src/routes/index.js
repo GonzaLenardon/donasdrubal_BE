@@ -136,7 +136,6 @@ router.get('/', (req, res) => {
 });
 
 router.post('/login', login);
-router.post('/user', addUser);
 // ========================================
 // RUTAS  - PROSPECTO CLIENTE
 // ========================================
@@ -189,14 +188,13 @@ router.get('/auth/verify', verify);
 // RUTAS PROTEGIDAS - USUARIOS
 // ========================================
 
-/* router.post('/user', verifyRole([ROLES.ADMIN]), addUser); */ // Solo admin puede crear usuarios
-router.post('/user', addUser); // Solo admin puede crear usuarios
+router.post('/user', addUser); // Servicio central: actor y capacidades vigentes en BD.
 router.post('/user/logout', logout);
 router.get('/user', allUsers);
 router.get('/user/ingenieros', allIngenieros);
 router.put('/user', updateUser);
 router.get('/user/:user_id', getUser);
-router.post('/user/role', verifyRole([ROLES.ADMIN]), assignRoleToUser);
+router.post('/user/role', assignRoleToUser);
 router.get('/user/:user_id/roles', getUserRoles);
 
 // ========================================
@@ -287,33 +285,30 @@ router.post(
 router.post('/jornadas/upload', uploadJornadas.single('file'), uploadArchivo);
 
 // ========================================
-// RUTAS PROTEGIDAS - ROLES (Solo Admin)
+// ROLES: controles centrales en backend; mutaciones exclusivas de Superadmin.
 // ========================================
 
-router.get('/roles/:role_id', verifyRole([ROLES.ADMIN]), getRole);
-router.post('/roles', verifyRole([ROLES.ADMIN]), addRole);
-router.get('/roles', verifyRole([ROLES.ADMIN]), allRoles);
-router.put('/roles/:role_id', verifyRole([ROLES.ADMIN]), updateRole);
-router.delete('/roles/:role_id', verifyRole([ROLES.ADMIN]), deleteRole);
+router.get('/roles/:role_id', getRole);
+router.post('/roles', addRole);
+router.get('/roles', allRoles);
+router.put('/roles/:role_id', updateRole);
+router.delete('/roles/:role_id', deleteRole);
 // ========================================
-// RUTAS PROTEGIDAS - PERMISOS (Solo Admin)
+// PERMISOS: controles centrales exclusivos de Superadmin.
 // ========================================
 
 router.get(
   '/permissions/:permission_id',
-  verifyRole([ROLES.ADMIN]),
   getPermissionById,
 );
-router.post('/permissions', verifyRole([ROLES.ADMIN]), addPermission);
-router.get('/permissions', verifyRole([ROLES.ADMIN]), allPermissions);
+router.post('/permissions', addPermission);
+router.get('/permissions', allPermissions);
 router.put(
   '/permissions/:permission_id',
-  verifyRole([ROLES.ADMIN]),
   updatePermission,
 );
 router.delete(
   '/permissions/:permission_id',
-  verifyRole([ROLES.ADMIN]),
   downPermission,
 );
 

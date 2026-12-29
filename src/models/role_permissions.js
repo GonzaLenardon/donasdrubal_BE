@@ -8,17 +8,23 @@ RolePermissions.init(
     role_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      primaryKey: true,
     },
     permission_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      primaryKey: true,
+    },
+    scope_code: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
     },
   },
   {
     sequelize: db,
     modelName: 'RolePermissions',
     tableName: 'role_permissions',
-    timestamps: false, //Genera automaticamente los campos createdAt y updatedAt
+    timestamps: false,
   },
 );
 

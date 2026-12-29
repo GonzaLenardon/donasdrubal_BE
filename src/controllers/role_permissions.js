@@ -1,42 +1,19 @@
-import RolePermission from '../models/role_permissions.js';
-import Role from '../models/roles.js';
-import Permission from '../models/permissions.js'; 
+import { administrativeSecurity as security } from '../services/administrativeSecurity.js';
+import { administrativeResponse, requestId } from './administrativeHttp.js';
+import { fields } from '../authorization/administrativePolicy.js';
 
-
-  const allRolePermissions = async (req, res) => {
-    try {
-      const rolePermissions = await RolePermission.findAll({ include: [Role, Permission] });
-      res.json(rolePermissions);
-    } catch (error) {
-      console.error('Error al obtener permisos de roles:', error);
-      res.status(500).json({ error: 'Error al obtener permisos de roles' });
-    }
-  };
-
-  const addRolePermission = async (req, res) => {
-    try {
-      const { roleId, permissionId } = req.body;
-      const rolePermission = await RolePermission.create({ roleId, permissionId });
-      res.status(201).json(rolePermission);
-    } catch (error) {
-      console.error('Error al asignar permiso al rol:', error);
-      res.status(500).json({ error: 'Error al asignar permiso al rol' });
-    }
-  };
-
-  const downRolePErmission = async (req, res) => {
-    try {
-      const { id } = req.params;
-      const rolePermission = await RolePermission.findByPk(id);
-      if (!rolePermission) return res.status(404).json({ error: 'Asignación no encontrada' });
-
-      await rolePermission.destroy();
-      res.json({ message: 'Asignación eliminada correctamente' });
-    } catch (error) {
-      console.error('Error al eliminar asignación:', error);
-      res.status(500).json({ error: 'Error al eliminar asignación' });
-    }
-  };
-
-  export { allRolePermissions, addRolePermission, downRolePErmission };
+// Las rutas permanecen comentadas: adecuar el escritor no habilita el endpoint.
+const allRolePermissions = (req, res) => administrativeResponse(res, () => security.read(req.user?.id, async (ctx) => {
+  ctx.requireSA(); return ctx.grants.map((row) => row.get({ plain: true }));
+}));
+const addRolePermission = (req, res) => administrativeResponse(res, () => {
+  fields(req.body, ['role_id', 'permission_id', 'scope_code']);
+  return security.grantAction(req.user?.id, 'create', requestId(req, 'role_id'), requestId(req, 'permission_id'), req.body.scope_code);
+}, { status: 201 });
+const updateRolePermission = (req, res) => administrativeResponse(res, () => {
+  fields(req.body, ['role_id', 'permission_id', 'scope_code']);
+  return security.grantAction(req.user?.id, 'update', requestId(req, 'role_id'), requestId(req, 'permission_id'), req.body.scope_code);
+});
+const downRolePErmission = (req, res) => administrativeResponse(res, () => security.grantAction(req.user?.id, 'delete', requestId(req, 'role_id'), requestId(req, 'permission_id')), { wrap: () => ({ message: 'Concesión revocada' }) });
+export { allRolePermissions, addRolePermission, updateRolePermission, downRolePErmission };
 

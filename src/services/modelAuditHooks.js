@@ -29,12 +29,14 @@ export const registerModelAuditHooks = (sequelize) => {
     if (registeredModels.has(model)) continue;
 
     model.addHook('afterCreate', `audit-create-${model.name}`, async (instance, options) => {
+      if (options.administrativeAuditHandled) return;
       await AuditLogService.record({
         action: 'CREATE', entityType: model.tableName, entityId: entityId(model, toPlainValues(instance)),
         newValues: toPlainValues(instance), transaction: options.transaction,
       });
     });
     model.addHook('afterBulkCreate', `audit-bulk-create-${model.name}`, async (instances, options) => {
+      if (options.administrativeAuditHandled) return;
       if (options.individualHooks || !instances.length) return;
       await AuditLogService.recordMany(instances.map((instance) => ({
         action: 'CREATE', entityType: model.tableName, entityId: entityId(model, toPlainValues(instance)),
@@ -43,9 +45,11 @@ export const registerModelAuditHooks = (sequelize) => {
     });
 
     model.addHook('beforeUpdate', `audit-capture-update-${model.name}`, (instance, options) => {
+      if (options.administrativeAuditHandled) return;
       options.auditOldValues = sanitizeAuditValues(instance._previousDataValues || {});
     });
     model.addHook('afterUpdate', `audit-update-${model.name}`, async (instance, options) => {
+      if (options.administrativeAuditHandled) return;
       const { oldValues, newValues, changedFields } = diffAuditValues(options.auditOldValues || {}, toPlainValues(instance));
       if (!changedFields.length) return;
       await AuditLogService.record({
@@ -55,9 +59,11 @@ export const registerModelAuditHooks = (sequelize) => {
     });
 
     model.addHook('beforeDestroy', `audit-capture-delete-${model.name}`, (instance, options) => {
+      if (options.administrativeAuditHandled) return;
       options.auditOldValues = sanitizeAuditValues(toPlainValues(instance));
     });
     model.addHook('afterDestroy', `audit-delete-${model.name}`, async (instance, options) => {
+      if (options.administrativeAuditHandled) return;
       if (model.options.paranoid && !options.force) {
         const { oldValues, newValues, changedFields } = diffAuditValues(options.auditOldValues || {}, toPlainValues(instance));
         if (!changedFields.length) return;
@@ -74,11 +80,13 @@ export const registerModelAuditHooks = (sequelize) => {
     });
 
     model.addHook('beforeBulkUpdate', `audit-capture-bulk-update-${model.name}`, async (options) => {
+      if (options.administrativeAuditHandled) return;
       if (options.individualHooks) return;
       options.auditOldRows = (await model.findAll({ where: options.where, transaction: options.transaction, paranoid: options.paranoid }))
         .map((instance) => toPlainValues(instance));
     });
     model.addHook('afterBulkUpdate', `audit-bulk-update-${model.name}`, async (options) => {
+      if (options.administrativeAuditHandled) return;
       if (options.individualHooks || !options.auditOldRows?.length) return;
       const keyWhere = whereForRows(model, options.auditOldRows);
       if (!keyWhere) return;
@@ -95,11 +103,13 @@ export const registerModelAuditHooks = (sequelize) => {
     });
 
     model.addHook('beforeBulkDestroy', `audit-capture-bulk-delete-${model.name}`, async (options) => {
+      if (options.administrativeAuditHandled) return;
       if (options.individualHooks) return;
       options.auditOldRows = (await model.findAll({ where: options.where, transaction: options.transaction, paranoid: options.paranoid }))
         .map((instance) => sanitizeAuditValues(toPlainValues(instance)));
     });
     model.addHook('afterBulkDestroy', `audit-bulk-delete-${model.name}`, async (options) => {
+      if (options.administrativeAuditHandled) return;
       if (options.individualHooks || !options.auditOldRows?.length) return;
       const keyWhere = whereForRows(model, options.auditOldRows);
       if (!options.force && !keyWhere) return;
