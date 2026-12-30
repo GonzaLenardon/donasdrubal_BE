@@ -1013,3 +1013,175 @@ El diagnóstico final confirma cero huérfanos físicos, duplicados, NULL restri
 **Están dadas las condiciones de integridad y escritores para preparar 2.4 — Bootstrap del primer Superadmin.** Esa etapa requiere su propia autorización y selección explícita de cuenta; no se creó ni asignó el primero aquí. La cuestión comercial del propietario Administrador sin Cliente continúa separada y no impide las FK.
 
 No hubo acceso a producción, cambios frontend, bootstrap, RBAC general, Data Scoping, commit, push o merge. El futuro despliegue productivo exige identidad y compatibilidad verificadas, respaldo propio, pruebas, mantenimiento y autorización independientes; las migraciones no dependen de IDs globales, cantidades locales, rutas Windows o respaldos de desarrollo.
+
+## 20. Etapa 2.4.A — Preparación del primer Superadmin (2026-12-30)
+
+### 20.1. Resultado y alcance autorizado
+
+Se implementó un procedimiento CLI explícito para preparar y, únicamente con autorización posterior específica de **2.4.B**, ejecutar el bootstrap inicial. **No se seleccionó, planificó ni promovió ninguna cuenta real.** En desarrollo se ejecutó solamente el diagnóstico global de lectura. Las asignaciones realizadas durante las pruebas pertenecen exclusivamente a usuarios sintéticos de esquemas desechables.
+
+Esta sección concreta el bootstrap previsto en las secciones 7, 8 y 16, reutiliza los controles de 17 y conserva las restricciones físicas de 19. No modifica la matriz 3.29 del diseño, los 174 permisos, las 233 concesiones de desarrollo, los códigos reservados ni los acuerdos de `authorization-functional-decisions.md`. No incorpora migraciones, seeders, endpoints, recuperación excepcional, enforcement RBAC general ni Data Scoping.
+
+### 20.2. Arquitectura y reutilización
+
+| Archivo | Responsabilidad |
+|---|---|
+| `src/scripts/bootstrapSuperadmin.js` | CLI con comandos y parámetros explícitos; verificación de configuración y destino; conexiones de lectura para diagnóstico/plan. |
+| `src/services/SuperadminBootstrapService.js` | Estado, elegibilidad, plan, escritura transaccional, recibo de éxito y cierre definitivo del bootstrap inicial. |
+| `src/authorization/superadminBootstrapProtocol.js` | Contrato de plan, fechas, identificación del operador y autorización firmada con Ed25519 mediante `node:crypto`. |
+| `src/authorization/bootstrapArtifacts.js` | Archivos externos al workspace, permisos privados, verificación de ACL y creación sin sobrescritura. |
+| `src/authorization/administrativeTransaction.js` | Transacción y mutex comunes sobre la fila `SUPERADMIN`. |
+| `src/services/AdministrativeSecurityService.js` | Único cambio: delega su transacción/mutex ya existente al helper común. Conserva sus verificaciones de actor, delegación, último Superadmin y auditoría. |
+| `src/authorization/superadminBootstrap.test.js` | Pruebas del protocolo con claves efímeras sintéticas. |
+| `src/authorization/superadminBootstrap.mysql.test.js` | Escenarios transaccionales, concurrencia real, HTTP existente, CLI y arranque en esquema sintético. |
+| `src/authorization/runSuperadminBootstrapTests.cjs` | Verifica desarrollo en lectura, clona estructura vacía con FK activas, ejecuta ensayos, compara desarrollo y elimina el esquema desechable. |
+
+Se reutilizan `validId`, `fields`, `fail`, validación de códigos, modelos vigentes y `AuditLogService`. El bootstrap tiene una autorización externa específica porque todavía no existe un Superadmin que pueda autorizar la primera asignación: no utiliza `assignRole` con un actor ficticio ni reduce las restricciones del Administrador. El helper común únicamente extrae el bloqueo; no confiere capacidades.
+
+La cuenta vigente es una fila de `Users` existente con `deletedAt IS NULL`, conforme a `paranoid:true`. No se inventa un campo `activo`. El rol se resuelve exclusivamente mediante `codigo='SUPERADMIN'`, único y no eliminado, independientemente de su ID/nombre. Debe tener cero filas en `RolePermissions`.
+
+### 20.3. CLI y separación de modalidades
+
+Ejecutar desde el backend. La sintaxis es:
+
+```text
+node src/scripts/bootstrapSuperadmin.js
+node src/scripts/bootstrapSuperadmin.js --help
+
+node src/scripts/bootstrapSuperadmin.js status --reference REF [--config ENV]
+
+node src/scripts/bootstrapSuperadmin.js plan --reference REF [--config ENV] --user-id ID --operator OPERADOR --out PLAN [--ttl-seconds 600]
+
+node src/scripts/bootstrapSuperadmin.js approve --reference REF --plan PLAN --private-key CLAVE --approved-by RESPONSABLE --user-id ID --confirm-plan UUID --acknowledge-warnings CODIGOS --out APROBACION
+
+node src/scripts/bootstrapSuperadmin.js execute --reference REF [--config ENV] --plan PLAN --approval APROBACION --user-id ID --operator OPERADOR --confirm-plan UUID
+```
+
+`REF`, `ENV`, `PLAN`, `APROBACION` y `CLAVE` representan rutas; `ID`, `UUID`, `OPERADOR` y `RESPONSABLE` son valores explícitos, no valores preseleccionados. Si se omite `--config`, se utiliza el `.env` del backend; la opción permite una configuración aislada para pruebas sin editar ese archivo. No se admite ejecución implícita, parámetros desconocidos ni combinaciones de opciones entre comandos. Sin argumentos o con `--help` solo se imprime ayuda, sin importar modelos ni conectar a MySQL.
+
+- **status:** verifica configuración e identidad, estado del rol, concesiones, asignaciones totales/activas y evidencia previa. No enumera cuentas candidatas ni selecciona objetivo; informa `targetSelected:false` y `executionAuthorized:false`.
+- **plan:** requiere `--user-id` explícito; consulta el objetivo incluyendo bajas lógicas, roles actuales, referencias en `Clientes.user_id` y vínculos en `ClienteIngenieros`. Escribe solamente un archivo privado externo al workspace. No escribe en la base ni audita el diagnóstico. El plan contiene identidad/configuración/autoridad, UUID, operador, objetivo, instantánea revisable, advertencias y vencimiento.
+- **approve:** operación local sin conexión a la base. El responsable revisa el plan exacto, confirma UUID e ID y reconoce todos sus códigos de advertencia separados por coma. Si no hubiera advertencias, el valor literal es `none`. Firma la aprobación con su clave privada, correspondiente a la clave pública de la referencia confiable; crea otro archivo privado sin sobrescribir.
+- **execute:** valida autorización y parámetros antes de conectar; revalida todo dentro de la transacción. Reservado a 2.4.B. El hecho de disponer del comando no constituye autorización para ejecutarlo en desarrollo.
+
+En `status` y `plan`, cada conexión MySQL se inicia con `SET SESSION TRANSACTION READ ONLY`. Su código solo consulta: no realiza DML/DDL, ni auditorías de éxito/rechazo, ni crea tablas/migraciones. La creación de un archivo de plan es una escritura de filesystem, no de base de datos. Los resultados de diagnóstico son observaciones; no sustituyen la revalidación bloqueada de ejecución.
+
+### 20.4. Destino, confianza y aprobación
+
+Se valida el SHA-256 de los bytes exactos de la configuración contra una referencia confiable externa y se compara `@@server_uuid`, `VERSION()` y `DATABASE()` antes de operar y dentro de la transacción de escritura. Las variables DB se leen directamente del archivo verificado, incluyendo puerto; no se toma un `DB_NAME` heredado como permiso para cambiar el destino. `NODE_ENV`/`--env development` no prueban qué instancia está conectada.
+
+La referencia privada para 2.4.B tendrá este contrato, con valores verificados por el responsable:
+
+```json
+{
+  "identity": {
+    "uuid": "UUID exacto de la instancia autorizada",
+    "version": "versión exacta verificada",
+    "database_name": "esquema autorizado"
+  },
+  "environmentDigest": "SHA-256 de los bytes de ENV, 64 caracteres hexadecimales",
+  "bootstrapAuthority": {
+    "id": "referencia estable del responsable",
+    "publicKey": "clave pública Ed25519 PEM/SPKI verificada fuera de banda"
+  }
+}
+```
+
+El ejemplo es descriptivo y no es una referencia válida ejecutable. El manifiesto privado de respaldo previamente verificado puede utilizarse para `status` sin autoridad; **no habilita planificar, aprobar ni ejecutar**. No se modificó ese manifiesto ni se configuraron claves o autoridades reales en 2.4.A.
+
+La firma usa primitivas estándar de Node; no hay criptografía propia. Vincula el contenido íntegro del plan, su UUID, instancia, configuración, autoridad, cuenta y operador. La aprobación requiere fase `2.4.B`, aceptación de bootstrap inicial, identificador propio, responsable y todas las advertencias. El plan dura 600 segundos por defecto, configurable entre 60 y 900; la aprobación dura como máximo 600 segundos y nunca más que el plan. Se rechazan fechas inválidas, futuras más allá del margen de cinco segundos, vencimientos y alteraciones. Una referencia o versión/configuración distinta exige revisión nueva.
+
+El operador combina una referencia declarada con la cuenta real del sistema operativo y hostname capturados por la CLI; el ejecutor debe coincidir con el plan. La identidad del responsable es la declarada por quien custodia la clave de la autoridad registrada, no una identidad de usuario CRM inferida.
+
+Referencia, plan, aprobación y clave permanecen fuera del workspace. En Windows se verifican ACL limitadas al SID del ejecutor y SYSTEM; los nuevos directorios privados retiran herencia. En Unix se exigen permisos sin acceso de grupo/otros. Se siguen rutas reales y los archivos de salida usan creación exclusiva. No se sobrescriben archivos existentes ni se cambian ACL de directorios preexistentes arbitrarios. Los planes contienen datos personales mínimos de revisión y requieren custodia privada; las claves privadas no se incorporan al repositorio, argumentos, plan, aprobación ni auditoría.
+
+**Límite de confianza:** la referencia y su clave pública deben registrarse/verificarse por el responsable fuera de banda antes de planificar, y protegerse frente a sustitución por el ejecutor. Una clave autogenerada y una referencia reemplazada unilateralmente no acreditan autorización organizativa. La firma acredita posesión de la clave confiable, no valida por sí sola quién debía ser responsable. Los privilegios de DBA/OS o la capacidad de sustituir código/clave/referencia permiten eludir la herramienta por otras vías; esto no es protección frente a un administrador hostil de la infraestructura. No se ofrece autorización productiva con una referencia de desarrollo.
+
+### 20.5. Selección y revisión de la cuenta
+
+El responsable del sistema debe proporcionar un ID positivo exacto y revisar la identidad de la cuenta activa. No se busca el primer Administrador, un email fijo, coincidencias de nombre, orden de alta o propietario comercial; no se crea ni modifica ninguna cuenta. Se conservan todos los roles previos, incluso relaciones históricas con roles eliminados, y se informa esa condición. Códigos inválidos, identidades de rol ambiguas o referencias no resolubles impiden continuar.
+
+Advertencias revisables y firmadas: `LEGACY_LOGIN_FIRST_ROLE`, `EXISTING_ROLES`, `INACTIVE_ROLE_LINKS`, `COMMERCIAL_RELATIONS` y `CLIENT_ENGINEER_RELATIONS`, según corresponda. Una relación comercial no demuestra autorización ni obliga a agregar Cliente. En prospectos, `Clientes.user_id` puede representar al creador; el diagnóstico no lo interpreta como prueba de titularidad. No se reasignan propietarios, ingenieros, cuentas ni contraseñas. Un cambio posterior en la cuenta, roles o relaciones incluidas en la instantánea invalida la ejecución de ese plan y requiere revisar uno nuevo, siempre que siga siendo un bootstrap inicial admisible.
+
+### 20.6. Transacción, concurrencia y postcondiciones
+
+La ejecución utiliza una transacción administrada de Sequelize:
+
+1. Bloquea con `FOR UPDATE` la fila identificada por `roles.codigo='SUPERADMIN'` y revalida su unicidad/vigencia. Es exactamente el mismo mutex que utilizan los escritores administrativos de 2.3.A mediante el helper extraído.
+2. Revalida la firma y vigencia después de esperar el mutex y verifica nuevamente la identidad de la conexión.
+3. Consulta/bloquea roles, relaciones, usuarios relevantes, concesiones, evidencia de auditoría y relaciones comerciales del objetivo. Incluye registros soft-deleted y revalida objetivo, cero concesiones del rol y estado inicial.
+4. Contrasta la instantánea y advertencias con el plan aprobado. Ningún permiso de un JWT interviene en esta autorización.
+5. Inserta exclusivamente `{user_id, role_id}` en `UserRoles`, con `administrativeAuditHandled:true` para evitar un segundo evento genérico de hooks. No se desactivan hooks de contraseña ni se modifica al usuario.
+6. Registra `SUPERADMIN_BOOTSTRAP/SUCCESS` mediante `AuditLogService` en **la misma transacción**.
+7. Relee y exige conservación de los roles previos, exactamente la relación adicional prevista, un único miembro inicial, cero concesiones individuales y un único evento de éxito de bootstrap.
+8. Confirma únicamente si todas las postcondiciones se cumplen. Cualquier excepción, incluido fallo de auditoría, revierte la inserción.
+
+Dos bootstrap concurrentes sobre cuentas diferentes se serializan por el mismo rol; el segundo observa el cierre del primero. La PK compuesta evita duplicados pero no reemplaza el mutex ni la validación de estado. La protección posterior del último Superadmin sigue en `AdministrativeSecurityService`, incluyendo bajas lógicas y revocaciones concurrentes.
+
+Los deadlocks/timeouts se devuelven como `BOOTSTRAP_RETRY_REQUIRED`, sin reintento automático. Tras un rollback comprobado puede reintentarse explícitamente el mismo plan/aprobación vigente. Una desconexión o timeout de conexión puede dejar resultado de COMMIT incierto (`BOOTSTRAP_OUTCOME_UNCERTAIN`): consultar estado y reintentar únicamente la misma operación autorizada; no elegir otra cuenta ni concluir rollback porque faltó respuesta. Otros errores se rechazan. Si también falla el registro del rechazo, `AUDIT_UNAVAILABLE` exige inspección; no afirma que la asignación no se haya confirmado.
+
+### 20.7. Auditoría, idempotencia y cierre
+
+La auditoría representa al operador externo como `actor_type='system'`, `user_id=NULL`, origen `explicit_cli`; no atribuye al usuario promovido la autorización. Registra UUID de operación, ID de aprobación, objetivo, código de rol, responsable/autoridad, referencia de operador, cuenta OS, host e identidad de instancia/esquema. No registra email del objetivo, contraseñas, hashes, salts, JWT, cookies, credenciales DB, claves, firmas ni el digest del plan/configuración.
+
+El diagnóstico no genera eventos. Una ejecución con firma y destino válidos que se rechaza registra `SUPERADMIN_BOOTSTRAP_REJECT/FAILURE` **fuera de la transacción revertida**, con motivo seguro; no se usa como evidencia de cierre. Invocaciones incompletas, firma/plan inválidos o destino no verificado fallan antes de habilitar auditoría en la base. Un rechazo no se disfraza de éxito; el recibo de éxito permanece atómico con la relación.
+
+El bootstrap inicial se cierra ante cualquier asignación previa a SUPERADMIN, incluso a usuarios eliminados lógicamente, o evidencia de una asignación/revocación previa en auditoría. Se consideran eventos específicos de bootstrap y eventos administrativos/genéricos de `user_roles` que identifican ese rol. Un evento de bootstrap previo sin miembros actuales exige revisión excepcional: no se vuelve a insertar automáticamente.
+
+Una repetición del mismo plan/aprobación/cuenta/instancia devuelve `already_executed` solo si encuentra su único recibo exitoso y sigue existiendo la relación del objetivo. No inserta ni duplica la auditoría de éxito. Esto resuelve el COMMIT exitoso cuya respuesta se perdió. Si falta la relación, devuelve `BOOTSTRAP_RECOVERY_REQUIRED`; no restaura privilegios. Otra cuenta, otro recibo o evidencia adicional cierran el mecanismo. También se verifica la vigencia antes de reconocer una repetición: vencido el plan, consultar `status`/auditoría y revisar manualmente, sin fabricar un bootstrap nuevo.
+
+**Retención obligatoria:** no purgar la evidencia de asignaciones privilegiadas ni el evento `SUPERADMIN_BOOTSTRAP`. Sin nueva tabla/marcador persistente, el cierre se fundamenta en `UserRoles` y auditoría; eliminar deliberadamente ambas evidencias destruye esa garantía. La herramienta no reconstruye historia eliminada ni implementa recuperación administrativa excepcional. Esa recuperación requiere otra etapa, procedimiento y autorización.
+
+### 20.8. Pruebas y evidencia de preservación
+
+Se ejecutaron 119/119 pruebas sin persistencia: las 113 anteriores pertinentes más seis de plan, firma, destino, cuenta, operador, vencimiento y advertencias. La regresión MySQL de 2.3.A pasó sus 26 escenarios (27 pruebas contando el contenedor), incluyendo concurrencia, bcrypt, delegación, último SA, provisión comercial, rollback, HTTP y reconocimiento de roles vigentes en DB.
+
+La suite específica de bootstrap pasó **16/16 escenarios MySQL** (17/17 pruebas contando el contenedor): diagnóstico sin DML/DDL, falta de aprobación, destino incorrecto, rol ausente/soft-deleted/con concesiones, objetivo inexistente/soft-deleted, conservación de roles y relaciones comerciales, éxito auditado, rollback de auditoría, repetición idempotente, cierre y no recuperación, asignaciones a usuarios inactivos, evidencia histórica sin miembros, carrera real entre dos objetivos, último SA, HTTP ordinario, planes alterados/vencidos/otro objetivo, deriva del estado, errores transaccionales, respuesta perdida y CLI completo con archivos privados. Los deadlocks/timeouts, el fallo de auditoría y la respuesta perdida se inyectan; el rollback, COMMIT, bloqueo, concurrencia y escritura de auditoría se ejecutan en MySQL real sintético.
+
+Comandos de validación, con `REF_RESPALDO` como manifiesto privado previamente verificado de desarrollo:
+
+```text
+node --test src/services/AuditLogService.test.js src/services/reportes/remitosFaltantesService.test.js src/services/pricingService.test.js src/services/disponiblePrefacturacionService.test.js src/services/facturacionPorItemService.test.js src/models/rbacExpansion.test.js src/authorization/rbacInitializationV1.test.js src/authorization/administrativePolicy.test.js src/authorization/orphanCleanup.test.cjs src/authorization/rbacIntegrity.test.cjs src/authorization/superadminBootstrap.test.js
+node src/authorization/runSuperadminBootstrapTests.cjs --authorized-disposable-schema REF_RESPALDO
+node src/authorization/runAdministrativeMysqlTests.cjs --authorized-disposable-schema REF_RESPALDO
+node src/scripts/bootstrapSuperadmin.js status --reference REF_RESPALDO
+git diff --check
+```
+
+El runner nuevo verifica primero la configuración e identidad autorizadas; la conexión al origen es de lectura. Compara contenido y DDL de las 51 tablas, con contenido de `SequelizeMeta` contrastado por separado. Crea un esquema de nombre aleatorio comprobado sin colisión, clona **solo estructura vacía**, reconstruye sus FK después de crear los padres sin desactivar `foreign_key_checks`, y utiliza exclusivamente fixtures sintéticos. La CLI de ensayo usa una configuración privada temporal que señala explícitamente ese esquema, sin alterar `.env`. Verifica identidad antes de escribir y elimina/verifica la ausencia del esquema y los archivos privados de ensayo. No restaura datos reales en pruebas.
+
+Se verificó el arranque real con barrera de lectura, HTTP 200, `syncCalls=0`, DML=0 y DDL=0. El nuevo mecanismo no se importa ni invoca desde el arranque. La regresión previa utiliza su runner existente sin modificarlo.
+
+El diagnóstico real global informó rol SUPERADMIN existente, único, vigente, sin concesiones individuales, cero miembros totales/activos y cero evidencias privilegiadas previas. `authorityConfigured:false`, `targetSelected:false`, `executionAuthorized:false`. Esta observación no selecciona cuentas ni constituye aprobación.
+
+| Tabla de desarrollo | Antes | Después |
+|---|---:|---:|
+| users | 153 | 153 |
+| roles | 4 | 4 |
+| permissions | 174 | 174 |
+| user_roles | 153 | 153 |
+| role_permissions | 233 | 233 |
+| clientes | 136 | 136 |
+| cliente_ingenieros | 264 | 264 |
+| SequelizeMeta | 29 | 29 |
+
+Las comparaciones de los runners confirmaron ausencia de cambios de datos/DDL en desarrollo, incluida auditoría; el diagnóstico global no emitió DML/DDL. Permanecen las 64 relaciones a Administradores y el propietario Administrador sin rol Cliente, sin intervenciones comerciales. La comparación de huellas de los 465 archivos originales revisados de backend/frontend y sus `.env` encontró cambios solamente en este documento y `AdministrativeSecurityService.js`; se agregaron los ocho archivos listados en 20.2. No hubo acceso a producción, modificación de frontend, contratos de login/middleware, dependencias, migraciones/artefactos aplicados ni commit/push/merge.
+
+### 20.9. Limitaciones y procedimiento concreto para 2.4.B
+
+**El login heredado todavía utiliza el primer rol (`roles[0]`).** Añadir SUPERADMIN como rol adicional no cambia ese contrato ni activa enforcement general. Los servicios administrativos de 2.3.A sí reconocen asignaciones vigentes desde la base sin confiar en `rol` del JWT; no debe extrapolarse a todos los endpoints heredados. No existe bypass general en `verifyToken`/`verifyRole`; RBAC general y Data Scoping siguen pendientes.
+
+Pendientes del responsable: selección expresa de cuenta, revisión de sus roles/referencias comerciales, identidad del operador/responsable, custodia/registro de la autoridad y autorización específica para desarrollo en 2.4.B. No se generó una clave de autoridad real ni un plan/aprobación para una cuenta real en esta etapa. No hay selección pendiente inferida a partir de los datos.
+
+Procedimiento propuesto, **sin ejecutarlo en 2.4.A**:
+
+1. Autorizar específicamente la preparación de 2.4.B en la instancia/esquema exactos y suministrar el `user_id` seleccionado por el responsable, con referencia del operador autorizado. Comprobar cuenta vigente y evitar procesos externos que alteren simultáneamente usuarios/roles/auditoría por fuera del mutex.
+2. Verificar respaldo reciente y recuperable, configuración, integridad y diagnóstico global; conservar evidencias privilegiadas. Cualquier Superadmin previo, asignación inactiva, concesión indebida o historia inconsistente detiene el bootstrap; no repararlo con este comando.
+3. Registrar una referencia privada nueva con identidad/configuración verificadas y la clave pública Ed25519 del responsable comprobada fuera de banda. Crear/custodiar la clave privada mediante el procedimiento seguro del responsable, fuera del workspace y separada del ejecutor cuando corresponda. No reutilizar las claves sintéticas ni editar el manifiesto histórico aplicado.
+4. Ejecutar `plan` con ese ID y operador, revisar el archivo privado completo, identidad, cuenta, roles conservados, relaciones comerciales y todos los códigos de advertencia. La ventana es breve: si vence, replantear y revisar antes de aprobar, mientras el estado inicial siga siendo admisible.
+5. Obtener autorización final explícita del responsable para **ese UUID de plan, ID de cuenta e identidad exacta**, incluyendo las advertencias reconocidas. El responsable ejecuta `approve` para producir la aprobación firmada vigente. No se considera una autorización genérica de pruebas como autorización de promoción.
+6. Solo tras esa autorización posterior, ejecutar `execute` con los mismos REF/ENV/PLAN/APROBACION/ID/OPERADOR/UUID. Conservar salida, recibo y evidencia de auditoría. No incluir claves o credenciales en el informe.
+7. Verificar un único primer miembro activo, conservación de roles anteriores/catálogos/concesiones/resto de datos y un evento de éxito `system` atómico. Verificar que la seguridad administrativa reconoce la asignación en DB. Documentar expresamente la limitación del primer rol en login.
+8. Ante respuesta incierta, usar solo la repetición del mismo plan/aprobación vigente para reconocer su recibo; tras expiración, inspeccionar estado/auditoría sin abrir otro bootstrap. Un resultado inconsistente exige procedimiento excepcional distinto, nunca otra cuenta elegida automáticamente.
+
+Formato mínimo de autorización final de ejecución futura: «Autorizo 2.4.B para la instancia UUID …, versión …, esquema …, cuenta `user_id=…`, plan UUID …, operador …; revisé la identidad de la cuenta, sus roles/referencias comerciales y las advertencias …; autorizo exclusivamente añadir la relación SUPERADMIN y su auditoría transaccional». Debe corresponder al plan vigente y complementarse con la aprobación firmada por la autoridad registrada. **No se solicita ni se presupone esa autorización al cerrar 2.4.A.**

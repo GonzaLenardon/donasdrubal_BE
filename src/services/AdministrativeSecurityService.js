@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import { randomUUID } from 'node:crypto';
+import { administrativeTransaction } from '../authorization/administrativeTransaction.js';
 import {
   AdministrativeError, fail, validId, fields, text, RESERVED_ROLES, COMMON_ROLES,
   roleCodeValid, canonicalPermission, permissionCode, validateGrant, policyState,
@@ -114,10 +115,7 @@ export class AdministrativeSecurityService {
   async mutate(actorId, operation, body, { userIds = [] } = {}) {
     let ctx;
     try {
-      const result = await this.db.transaction(async (transaction) => {
-        const guard = await this.models.Roles.findAll({ where: { codigo: 'SUPERADMIN' }, paranoid: false,
-          order: [['id', 'ASC']], lock: transaction.LOCK.UPDATE, transaction });
-        if (guard.length !== 1 || guard[0].deletedAt || guard[0].codigo !== 'SUPERADMIN') fail('SECURITY_LOCK_UNAVAILABLE', 'Identidad de bloqueo administrativo no disponible', 409);
+      const result = await administrativeTransaction({ sequelize: this.db, Roles: this.models.Roles }, async ({ transaction }) => {
         if (this.onLocked) await this.onLocked({ actorId, operation, transaction });
         const targets = typeof userIds === 'function' ? await userIds(transaction) : userIds;
         ctx = await this.snapshot(actorId, transaction, targets);
