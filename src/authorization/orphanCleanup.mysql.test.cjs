@@ -8,6 +8,7 @@ const migration = require('../migrations/' + cleanup.migrationName);
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const { spawnSync } = require('node:child_process');
 const target = process.env.RBAC_SYNTHETIC_CLEANUP_SCHEMA;
 const enabled = /^rbac_stage23b_test_[a-f0-9]{32}$/.test(target || '') && process.env.DB_NAME === target;
 
@@ -46,10 +47,11 @@ test('2.3.B MySQL real, exclusivamente datos sintéticos', {skip: !enabled, time
       if(p.implementation==='ACTIVE'&&a.category!=='No'&&/^(E-G|E-B[1-7]|D-3\.28|R-[567])(?:$|\s)/.test(a.origin)) grants.push({role_id:id,permission_id:i+1,scope_code:a.scopeCode});
     }
     await qi.bulkInsert('role_permissions',grants);
-    await qi.bulkInsert('clientes',[client(1),client(2,now)]);
+    await qi.bulkInsert('clientes',[client(1),client(2,now),...Array.from({length:63},(_,i)=>({...client(200+i),user_id:20}))]);
     await qi.bulkInsert('cliente_ingenieros',[
       {cliente_id:1,user_id:8,es_principal:1},{cliente_id:1,user_id:9,es_principal:0},
       {cliente_id:2,user_id:9,es_principal:1},{cliente_id:1,user_id:21,es_principal:0},
+      ...Array.from({length:63},(_,i)=>({cliente_id:200+i,user_id:8,es_principal:0})),
       ...[...cleanup.plan.entries,...cleanup.plan.preservedOrphans].filter((entry) => entry.table === 'cliente_ingenieros').map((entry) => entry.row),
     ]);
     await qi.bulkInsert('SequelizeMeta',[{name:'synthetic-only.cjs'}]);
@@ -57,17 +59,19 @@ test('2.3.B MySQL real, exclusivamente datos sintéticos', {skip: !enabled, time
   }
   async function scenario(name,fn) { await t.test(name,async () => {await reset();await fn();}); }
   try {
-    await scenario('elimina exclusivamente los seis aprobables; conserva (54,8), relaciones válidas, soft-deleted e historial',async () => {
+    await scenario('elimina exclusivamente los siete autorizados; conserva relaciones válidas, soft-deleted e historial',async () => {
       const before=await cleanup.inspect(qi), backup=await packet();
       const protectedBefore=await query('SELECT * FROM audit_logs');
       const result=await apply(backup);
-      assert.equal(result.deleted.length,6);
+      assert.equal(result.deleted.length,7);
       const after=await cleanup.inspect(qi);
       assert.equal(after.report.orphanUR.length,0);
-      assert.deepEqual(after.report.orphanCI,[{cliente_id:54,user_id:8,es_principal:0,missingClient:true,missingUser:false}]);
+      assert.deepEqual(after.report.orphanCI,[]);
       assert.deepEqual(after.report.softUR,before.report.softUR);
       assert.deepEqual(after.report.softCI,before.report.softCI);
-      assert.deepEqual(after.report.administratorsWithoutEngineer,before.report.administratorsWithoutEngineer);
+      assert.deepEqual(after.report.administratorsWithoutEngineer,before.report.administratorsWithoutEngineer.filter((row)=>!(row.cliente_id===54&&row.user_id===8)));
+      assert.equal(before.report.administratorsWithoutEngineer.length,65);
+      assert.equal(after.report.administratorsWithoutEngineer.length,64);
       assert.deepEqual(after.report.ownersWithoutCliente,before.report.ownersWithoutCliente);
       assert.deepEqual(await query('SELECT * FROM audit_logs'),protectedBefore);
       assert.equal(after.report.counts.permissions,174);
@@ -94,7 +98,7 @@ test('2.3.B MySQL real, exclusivamente datos sintéticos', {skip: !enabled, time
     await scenario('ausencia parcial posterior al respaldo no amplía ni repone el conjunto',async () => {
       const backup=await packet();
       await db.query('DELETE FROM user_roles WHERE user_id=67 AND role_id=3');
-      assert.equal((await apply(backup)).deleted.length,5);
+      assert.equal((await apply(backup)).deleted.length,6);
     });
     await scenario('nuevo UserRole huérfano detiene todo sin eliminar candidatos',async () => {
       const backup=await packet();
@@ -187,7 +191,10 @@ test('2.3.B MySQL real, exclusivamente datos sintéticos', {skip: !enabled, time
         process.env.RBAC_ORPHAN_CLEANUP_MAINTENANCE=controls.maintenance;
         process.env.RBAC_ORPHAN_CLEANUP_PACKET=packetFile;
         process.env.RBAC_ORPHAN_CLEANUP_CHECKSUM=checksumFile;
-        assert.equal((await migration.up(qi)).deleted.length,6);
+        const executed=spawnSync(process.execPath,['node_modules/sequelize-cli/lib/sequelize','db:migrate','--env','development','--name',cleanup.migrationName],{env:process.env,encoding:'utf8'});
+        assert.equal(executed.status,0,'Sequelize CLI debe ejecutar solamente la migración sintética seleccionada');
+        assert.deepEqual((await query('SELECT name FROM SequelizeMeta ORDER BY name')).map((row)=>row.name),[cleanup.migrationName,'synthetic-only.cjs']);
+        assert.equal((await cleanup.inspect(qi)).report.orphanCI.length,0);
         assert.equal((await migration.up(qi)).noOp,true);
       } finally {
         for(const name of names)if(previous[name]===undefined)delete process.env[name];else process.env[name]=previous[name];
@@ -196,11 +203,11 @@ test('2.3.B MySQL real, exclusivamente datos sintéticos', {skip: !enabled, time
         fs.rmSync(actual,{recursive:true});
       }
     });
-    await scenario('InnoDB: dos saneamientos concurrentes producen seis bajas y luego no-op',async () => {
+    await scenario('InnoDB: dos saneamientos concurrentes producen siete bajas y luego no-op',async () => {
       const backup=await packet();
       const results=await Promise.all([apply(backup),apply(backup)]);
-      assert.deepEqual(results.map((result)=>result.deleted.length).sort(),[0,6]);
-      assert.equal((await cleanup.inspect(qi)).report.orphanCI.length,1);
+      assert.deepEqual(results.map((result)=>result.deleted.length).sort(),[0,7]);
+      assert.equal((await cleanup.inspect(qi)).report.orphanCI.length,0);
     });
     await scenario('InnoDB: padre recuperado antes de su bloqueo se revalida y se conserva',async () => {
       const backup=await packet(),original=db.query;

@@ -4,7 +4,7 @@
 
 **Actualización:** 2026-12-29
 
-**Estado:** etapa 2.3.A completada; etapa 2.3.B preparada y pendiente de autorización de ejecución. Se conservan catálogo, concesiones y autorización actual, sin evaluadores ni enforcement general nuevo.
+**Estado:** etapas 2.3.A y 2.3.B completadas en desarrollo; saneamiento autorizado ejecutado y verificado. Se conservan catálogo, concesiones y autorización actual, sin evaluadores ni enforcement general nuevo.
 
 **Catálogo y asignaciones iniciales:** [authorization-design.md, sección 3.29](authorization-design.md#329-catálogo-normalizado-de-permisos).
 
@@ -755,111 +755,114 @@ La adecuación de escritores de 2.3.A queda completada; los importadores sin con
 
 Para 2.3.C se requiere terminar y validar el saneamiento, repetir controles de duplicados/nulos/FK con el estado vigente y preparar restricciones versionadas reproducibles. Bootstrap, enforcement general, Data Scoping completo, adaptación frontend y producción siguen reservados para sus etapas. Los contratos de reutilización de cuentas y de activación/recuperación deben resolverse antes de habilitar esos flujos; su ausencia no deja un escritor alternativo abierto.
 
-## 18. Etapa 2.3.B — Preparación del saneamiento controlado (2026-12-29)
+## 18. Etapa 2.3.B — Saneamiento autorizado ejecutado (2026-12-29)
 
-**Estado: preparado, no ejecutado sobre desarrollo.** El punto 13 del pedido exige confirmación final de las claves antes de cualquier eliminación. La rama verificada es user-permission-v1. No se inicia 2.3.C.
+**Estado: ejecutado y verificado en desarrollo.** La migración 20261229000003-cleanup-approved-orphans.cjs se ejecutó mediante Sequelize CLI y quedó registrada en SequelizeMeta. No se inicia 2.3.C ni se activan restricciones físicas, bootstrap, RBAC general o Data Scoping.
 
-### 18.1. Diagnóstico actual y ajuste expreso del alcance
+### 18.1. Autorización definitiva y mantenimiento
 
-Se verificó el .env contra el manifiesto privado del destino de desarrollo previamente confirmado, y se contrastaron UUID, versión MySQL y DATABASE(). Las consultas originales se hicieron con sesiones de solo lectura, sin importar modelos/server, sincronizar tablas ni ejecutar la CLI de migraciones. Se inspeccionaron las definiciones físicas de las 51 tablas y columnas/índices/FK del conjunto relevante.
+La primera preparación propuso retirar siete huérfanos. Durante su revisión se pidió conservar cliente_ingenieros(54,8), reduciendo provisionalmente el plan a seis. **La autorización posterior de ejecución revocó expresamente esa conservación y aprobó las siete claves originales**, solo mientras sus padres siguieran físicamente ausentes. El plan final incorpora (54,8) y contiene preservedOrphans=[]; las referencias a seis bajas y una excepción pertenecen a la preparación supersedida, no al estado actual.
 
-Se conservan MySQL 8.0.30 e InnoDB. UserRoles y RolePermissions mantienen PK compuesta y UNIQUE redundante; ClienteIngenieros conserva su UNIQUE(cliente_id,user_id), sin PK física. No hay FK en los siete modelos de referencia. codigo y scope_code continúan nullable y ascii_bin; es_principal también admite NULL físicamente. No se añadió DDL ni se alteró metadata de modelos.
+Se trabajó en user-permission-v1. Antes de conectarse se verificó el hash del .env backend contra la referencia privada del desarrollo previamente confirmado; después se contrastaron UUID, versión MySQL y DATABASE(). La etiqueta --env development no fue la evidencia del destino. No se accedió a producción.
 
-| Verificación | Resultado actual |
-|---|---:|
-| users / roles / permissions | 153 / 4 / 174 |
-| user_roles / role_permissions | 154 / 233 |
-| clientes / cliente_ingenieros / SequelizeMeta | 136 / 270 / 26 |
-| UserRoles sin usuario físico / sin rol físico | 1 / 0 |
-| RolePermissions sin rol o permiso físico | 0 |
-| ClienteIngenieros sin cliente físico / sin usuario físico | 6 / 0 |
-| Pares duplicados en los tres puentes | 0 |
-| Valores NULL relevantes en los tres puentes, incluido scope_code/es_principal | 0 |
-| scope_code desconocidos o incompatibles | 0 |
-| Enlaces de los tres puentes con padres soft-deleted | 0 |
-| clientes.user_id hacia usuario físico inexistente | 0 |
-| Propietario de cliente sin Cliente, con Administrador | 1 |
-| Vínculos a Administradores sin Ingeniero / otros usuarios sin Ingeniero | 65 / 0 |
+El diagnóstico previo confirmó exactamente los siete huérfanos y ninguna inconsistencia nueva; SequelizeMeta tenía 26 filas y la única migración pendiente era la autorizada. Se revalidaron las 51 tablas InnoDB, los puentes, scopes, duplicados y nulos. Los padres se consultaron sin filtrar deletedAt: soft-delete no se considera inexistencia física.
 
-No se encontraron inconsistencias nuevas respecto de las conocidas. Los padres se consultaron físicamente, sin filtrar deletedAt. Un padre soft-deleted no se considera ausente.
+Para la ventana real de mantenimiento se comprobó que no hubiera servidor Node backend ni tareas programadas escritoras identificadas; el proceso Node de Codex era una herramienta, no el backend. SQLyog ya estaba cerrado. Se pausaron temporalmente dos procesos php-cgi y dos Nginx locales, sin cerrarlos, para impedir escrituras HTTP durante la operación. Antes y después de la CLI se verificaron cero sesiones MySQL ajenas, cero transacciones ajenas, cero eventos habilitados y cero canales de réplica escritores. Los cuatro procesos se reanudaron correctamente en finally tras la verificación; no se dejó un servicio detenido.
 
-**Decisión adicional expresa del usuario durante esta preparación:** conservar también cliente_ingenieros(54,8) y excluirlo de la propuesta. Esa relación pertenece simultáneamente a los seis huérfanos físicos y a los 65 vínculos a Administradores. La aclaración resuelve esa superposición: se proponen ahora **seis eliminaciones**, no siete, y se preservan los 65 vínculos a Administradores completos. La aclaración no autoriza ejecutar ninguna eliminación.
+### 18.2. Siete registros eliminados y evidencia previa
 
-### 18.2. Inventario verificado de los siete registros
+| Tabla | Clave completa eliminada | Valores restantes respaldados | Evidencia física previa |
+|---|---|---|---|
+| user_roles | user_id=67, role_id=3 | Sin otras columnas | users.id=67 inexistente; roles.id=3 existente, codigo=CLIENTE |
+| cliente_ingenieros | cliente_id=54, user_id=8 | es_principal=0 | clientes.id=54 inexistente; users.id=8 existente |
+| cliente_ingenieros | cliente_id=54, user_id=9 | es_principal=1 | clientes.id=54 inexistente; users.id=9 existente |
+| cliente_ingenieros | cliente_id=54, user_id=10 | es_principal=0 | clientes.id=54 inexistente; users.id=10 existente |
+| cliente_ingenieros | cliente_id=100, user_id=9 | es_principal=1 | clientes.id=100 inexistente; users.id=9 existente |
+| cliente_ingenieros | cliente_id=100, user_id=10 | es_principal=0 | clientes.id=100 inexistente; users.id=10 existente |
+| cliente_ingenieros | cliente_id=112, user_id=119 | es_principal=1 | clientes.id=112 inexistente; users.id=119 existente |
 
-Solo se versionan claves técnicas y valores del puente necesarios para delimitar el plan; no se incluyen nombres, emails, credenciales ni filas de usuarios/clientes.
+Se retiró una fila de UserRoles y seis de ClienteIngenieros, incluida (54,8). No se eliminaron ni modificaron usuarios, clientes, roles, permisos, concesiones o relaciones válidas; tampoco se inventaron padres o concedieron roles.
 
-| Tabla | Clave completa | Otros valores del registro | Evidencia física | Tratamiento |
-|---|---|---|---|---|
-| user_roles | user_id=67, role_id=3 | Sin otras columnas | users.id=67 no existe; roles.id=3 sí existe y codigo=CLIENTE | Proponer eliminación, pendiente de confirmación |
-| cliente_ingenieros | cliente_id=54, user_id=8 | es_principal=0 | clientes.id=54 no existe; users.id=8 sí existe | **Conservar por instrucción expresa; excluido** |
-| cliente_ingenieros | cliente_id=54, user_id=9 | es_principal=1 | clientes.id=54 no existe; users.id=9 sí existe | Proponer eliminación, pendiente de confirmación |
-| cliente_ingenieros | cliente_id=54, user_id=10 | es_principal=0 | clientes.id=54 no existe; users.id=10 sí existe | Proponer eliminación, pendiente de confirmación |
-| cliente_ingenieros | cliente_id=100, user_id=9 | es_principal=1 | clientes.id=100 no existe; users.id=9 sí existe | Proponer eliminación, pendiente de confirmación |
-| cliente_ingenieros | cliente_id=100, user_id=10 | es_principal=0 | clientes.id=100 no existe; users.id=10 sí existe | Proponer eliminación, pendiente de confirmación |
-| cliente_ingenieros | cliente_id=112, user_id=119 | es_principal=1 | clientes.id=112 no existe; users.id=119 sí existe | Proponer eliminación, pendiente de confirmación |
+De los 65 vínculos originales a Administradores sin Ingeniero, uno era precisamente el huérfano (54,8). Se conservaron íntegramente los **64 vínculos válidos restantes**, comparándolos por sus valores, no solamente por cantidad. El propietario comercial Administrador sin Cliente sigue sin cambios y requiere su decisión comercial independiente. Las relaciones históricas con padres soft-deleted se conservaron; en la base original el diagnóstico encontró cero casos de ese tipo y las pruebas sintéticas sí los ejercitaron.
 
-Para los seis candidatos se verificó un respaldo completo recuperable sujeto a las condiciones de 18.4. El respaldo preliminar de los siete también se conservó privadamente, pero quedó supersedido y su huella de plan no permite ejecutar la versión final de seis. La fila excluida no necesita restauración porque no se elimina.
+### 18.3. Archivos modificados y ejecución selectiva
 
-Se mantienen sin cambios el propietario comercial Administrador sin Cliente, los 65 vínculos a Administradores, las relaciones válidas —también con padres soft-deleted—, las cuentas, los clientes, roles, permisos, concesiones, auditoría e historial comercial. No se crean padres ni se conceden roles para hacer desaparecer anomalías.
+Solo se modificaron estos cinco archivos existentes durante esta ejecución:
 
-### 18.3. Artefactos preparados y protocolo
-
-| Archivo nuevo | Función |
+| Archivo | Cambio |
 |---|---|
-| src/migrations/20261229000003-cleanup-approved-orphans.cjs | Migración Sequelize CJS exclusivamente DML; up con controles explícitos; down bloqueado |
-| src/authorization/orphan-cleanup-plan-v1.json | Lista cerrada de seis claves y valores esperados; excepción conservada (54,8) |
-| src/authorization/orphanCleanup.cjs | Diagnóstico, validación del plan/respaldo, identidad, transacción y postcondiciones |
-| src/scripts/prepareOrphanCleanup.cjs | Diagnóstico/preparación/verificación de solo lectura y respaldo fuera del workspace |
-| src/authorization/orphanCleanup.test.cjs | Pruebas unitarias y diagnóstico sintético sin persistencia |
-| src/authorization/orphanCleanup.mysql.test.cjs | Integración MySQL con datos sintéticos |
-| src/authorization/runOrphanCleanupTests.cjs | Verificación del destino, esquema desechable y comparación de la base original |
+| src/authorization/orphan-cleanup-plan-v1.json | Siete claves autorizadas; (54,8) incorporado; sin excepciones conservadas |
+| src/authorization/orphanCleanup.test.cjs | Contrato definitivo de siete registros |
+| src/authorization/orphanCleanup.mysql.test.cjs | Siete bajas, 64 vínculos válidos a Administradores y prueba real de CLI selectiva |
+| src/scripts/prepareOrphanCleanup.cjs | Diagnóstico de migraciones pendientes y estado de mantenimiento mediante solo lectura |
+| docs/authorization-data-model.md | Esta sección y estado general actualizado |
 
-Único archivo existente modificado por esta entrega: este documento. Se conservaron los hashes de archivos de 2.3.A, migraciones anteriores, manifiestos V1, registro de políticas, matriz, catálogos y .env backend. La comparación final detectó un cambio externo de donasdrubal_FE/.env respecto del inicio; el agente no lo escribió ni revirtió y no inspeccionó sus valores. Se preserva ese cambio ajeno. El resto del frontend conservó sus hashes.
+La migración CJS y el motor orphanCleanup.cjs existentes se reutilizaron sin modificar su código. No se crearon otras migraciones, servicios ni abstracciones; no se alteraron artefactos históricos V1, registro de políticas, matriz funcional, frontend o configuración. Se preservaron los cambios preexistentes.
 
-La migración rechaza la ejecución antes de consultar si faltan RBAC_ORPHAN_CLEANUP_APPROVAL —huella del plan exacto— y RBAC_ORPHAN_CLEANUP_MAINTENANCE=CONFIRMED_WRITERS_STOPPED. Requiere un paquete privado y checksum mediante RBAC_ORPHAN_CLEANUP_PACKET / RBAC_ORPHAN_CLEANUP_CHECKSUM. Estas condiciones **no se activaron para desarrollo**. La bandera de mantenimiento no detiene procesos: el operador debe parar efectivamente todos los escritores e importadores y mantenerlos detenidos hasta la verificación final.
+La huella del plan ejecutado es c856fc0e29f50eb656f3b394fb5744b53e1cb6976593e123d97f0f3ea7b0be23. En el proceso exclusivo de CLI se suministraron RBAC_ORPHAN_CLEANUP_APPROVAL con esa huella, RBAC_ORPHAN_CLEANUP_MAINTENANCE=CONFIRMED_WRITERS_STOPPED y las rutas privadas del paquete/checksum nuevos. No se persistieron estas variables en .env.
 
-Dentro de REPEATABLE READ: verificar identidad real contra el paquete; adquirir FOR UPDATE sobre la única fila vigente SUPERADMIN; bloquear en orden roles, usuarios, UserRoles, permisos, RolePermissions, clientes y ClienteIngenieros. Los escaneos ordenados y bloqueos de rangos protegen los padres ausentes y los puentes frente a inserciones concurrentes; no se usa LOCK TABLES ni DDL. La ventana de mantenimiento sigue siendo obligatoria.
+Se ejecutó el equivalente a:
 
-Se rechazan nuevos huérfanos fuera del plan o la excepción expresamente conservada, nulos, duplicados, scopes inválidos y referencias de propietario inexistentes. Cada candidato presente debe conservar sus valores completos y su padre físicamente ausente. Si recuperó un padre, incluso soft-deleted, se aborta **todo** el saneamiento antes de borrar; no se elimina tampoco el resto hasta revisar la divergencia. El rol de la relación UserRole debe seguir siendo CLIENTE.
+```text
+node node_modules/sequelize-cli/lib/sequelize db:migrate --env development --name 20261229000003-cleanup-approved-orphans.cjs
+```
 
-Cada DELETE utiliza una sola clave completa y se revalida inmediatamente el padre ausente. Se exige exactamente una fila afectada; las postcondiciones comparan todos los pares esperados, las huellas del resto de datos/esquema y el respaldo antes del commit. Cualquier error provoca rollback. La excepción (54,8) está fuera del bucle de DELETE.
+--name seleccionó exclusivamente esa migración. La CLI terminó con código 0; no se ejecutaron otras migraciones ni eliminaciones manuales. La verificación completa finalizó el **2026-12-29 a las 17:07:52 UTC**. SequelizeMeta conserva las 26 entradas previas y agrega únicamente el nombre anterior.
 
-Se permite no-op cuando todos los candidatos ya faltan, y un subconjunto cuando algunos ya no existen; no se reponen. Con el mismo paquete se reconstruye solo para comparar la huella lógica previa de los puentes, sin INSERT real. Cambios ajenos al plan desde el respaldo bloquean y requieren un nuevo preflight/paquete. SequelizeMeta se gestiona por la CLI después de una futura ejecución exitosa, no por SQL propio de esta migración.
+La migración gestionó una transacción REPEATABLE READ: bloqueo FOR UPDATE inicial sobre la única fila vigente SUPERADMIN; lecturas/bloqueos ordenados de padres y puentes; validación del plan, identidad, respaldo y estado vigente; revalidación física inmediata del padre antes de cada DELETE por clave completa; exactamente una fila afectada por operación; postcondiciones y huellas antes del commit. Cualquier error revierte. No se utilizó LOCK TABLES ni DDL dentro de la migración.
 
-### 18.4. Respaldo, recuperación y portabilidad
+El protocolo sigue bloqueando nuevos huérfanos no autorizados, nulos, duplicados, scopes inválidos, valores cambiados y padres recuperados, incluso soft-deleted. Un padre recuperado aborta todo antes de borrar. La reejecución con candidatos ya ausentes admite no-op y no repone relaciones.
 
-El paquete final privado contiene las seis filas completas —dos columnas en UserRoles y tres en ClienteIngenieros—, identidad del destino, huella del plan, fecha, huellas de esquema/datos y relaciones que deben conservarse. La comparación de las filas reales contra el plan impide omitir columnas o valores nuevos inadvertidamente. records.json se releyó y contrastó con records.sha256 antes de considerarlo válido.
+**Congelación tras la ejecución:** la migración aplicada, orphanCleanup.cjs, orphan-cleanup-plan-v1.json y sus dependencias históricas ya no deben modificarse retroactivamente. Cualquier cambio posterior exige otra entrega/versionado; no reponer automáticamente concesiones o relaciones.
 
-Se creó fuera del workspace, bajo el directorio privado de respaldos del usuario. La ACL se restringió al SID del usuario actual y SYSTEM; se verificaron las identidades con acceso. No se guardaron credenciales ni filas de Users/Clientes; las huellas de sus tablas no contienen esos valores. Ningún respaldo real forma parte del repositorio. La ubicación exacta del paquete final se entrega localmente al responsable, sin fijarla como dependencia en la migración.
+### 18.4. Respaldo nuevo, evidencia privada y recuperación
 
-Procedimiento futuro de recuperación: detener escritores; verificar destino, integridad del paquete, plan y evidencia de la ejecución; revisar una a una las claves y valores completos y cualquier padre recuperado. Solo con autorización independiente preparar INSERTs parametrizados de las relaciones realmente eliminadas, sin sobrescribir pares existentes y dentro de una transacción con postcondiciones. El down no lo hace automáticamente.
+Se creó **otro paquete privado de siete registros**, después de abrir la ventana de mantenimiento, con nombre rbac-stage23b-execution-180ec8d8e664ddbbcb0d9f36ef419b02. No se reutilizó el paquete anterior de seis. Los respaldos anteriores permanecen conservados.
 
-Antes de las FK podría restaurarse una relación original todavía huérfana si existe una decisión explícita de recuperación, reintroduciendo conscientemente la inconsistencia. Después de incorporar FK, esos INSERTs pueden fallar: no desactivar foreign_key_checks ni fabricar padres. Conservar el respaldo como evidencia y resolver mediante recuperación legítima del padre o un procedimiento excepcional versionado y autorizado. No hay una promesa de restauración automática tras 2.3.C.
+El paquete está fuera del workspace, bajo el directorio privado de respaldos del usuario. Su ACL se restringió y verificó para el SID del usuario y SYSTEM. records.json contiene las filas completas de los puentes, identidad, huella del plan y huellas de datos/esquema; records.sha256 se releyó y verificó antes de la CLI. No se almacenaron contraseñas ni filas completas de Users/Clientes; sus contenidos solo intervienen en huellas privadas. No se incorporó ningún respaldo real al repositorio.
 
-La migración no incluye rutas Windows, credenciales, cantidades globales fijas ni dependencia de un archivo de respaldo de esta máquina. En cada destino futuro se requiere una referencia de identidad/configuración verificada, diagnóstico, un nuevo paquete privado local y autorización de despliegue para las mismas claves. Producción podría haber divergido: claves nuevas, padres recuperados o valores distintos bloquean; no se adapta automáticamente la lista. Una ejecución futura por CLI agregaría su propia fila de SequelizeMeta; los 26 registros actuales siguen intactos. Tras ejecutarse deberán congelarse la migración y sus dependencias; cambios posteriores requieren otra versión.
+Se conservaron además target-reference.json, execution-before.json, sequelize-cli.log, execution-observed.json y execution-verified.json. Estos últimos documentan metadata, conteos, claves eliminadas y controles antes/después. La ubicación local se entrega al responsable; la migración no depende de una ruta absoluta Windows ni del respaldo de esta máquina.
 
-### 18.5. Pruebas y conservación de desarrollo
+El down continúa bloqueado: no restaura automáticamente referencias inválidas. Una recuperación requiere autorización independiente, mantenimiento, identidad verificada, checksum íntegro, revisión de claves y valores completos y una transacción que no sobrescriba pares existentes. Antes de las FK podría reintroducirse conscientemente una relación original todavía huérfana únicamente con esa decisión expresa. Después de incorporar FK, restaurar una referencia aún inválida puede fallar: no desactivar foreign_key_checks ni inventar padres; conservar evidencia y resolver mediante recuperación legítima del padre o procedimiento excepcional versionado y autorizado.
 
-- **99/99 pruebas existentes pertinentes:** 92 anteriores más las siete unitarias de 2.3.A; incluye compatibilidad histórica de login/auditoría y artefactos V1.
-- **7/7 pruebas unitarias nuevas:** lista reducida/excepción, diagnóstico físico frente a soft-delete, duplicados/nulos sintéticos, nuevos huérfanos, integridad del paquete y cierre sin aprobación/down.
-- **19/19 escenarios MySQL nuevos:** 20/20 en node:test contando el contenedor. Eliminación exacta de seis; conservación de (54,8), válidos, soft-deleted, Administradores, propietario comercial e historial; catálogo 174/concesiones 233; no-op, ausencia parcial, nuevos huérfanos/scopes inválidos, padres recuperados, valores cambiados, destino/paquete incorrectos y falta de autorización. También se ejecutó el up completo mediante el archivo CJS y paquete/checksum externos exclusivamente sintéticos, incluida su repetición sin cambios; no se ejecutó la CLI sobre desarrollo.
-- **Concurrencia InnoDB real:** dos ejecuciones simultáneas producen seis bajas y luego no-op; un padre insertado por otra conexión antes de su bloqueo se revalida y conserva.
-- **Fallos inyectados, transacciones reales:** fallo al tercer DELETE y recuento afectado inesperado revierten las bajas previas. La causa se simula; el rollback no.
-- **Solo ensayo desechable:** esquema aleatorio rbac_stage23b_test_<32hex>, 51 tablas vacías clonadas y registros sintéticos. Se eliminó el esquema y se verificó su ausencia. No se enviaron comunicaciones ni se autenticaron usuarios reales.
+En un destino futuro se exige preflight propio, referencia de identidad/configuración aprobada, nuevo respaldo local y autorización de despliegue para las claves exactas. No hay condiciones operativas basadas en la cantidad de usuarios/clientes de desarrollo. Padres recuperados, nuevos huérfanos o datos divergentes bloquean; no se remapean IDs ni se amplía la lista automáticamente. No se accedió a producción en esta entrega.
 
-Se compararon contenido y SHOW CREATE TABLE de las 51 tablas originales antes/después de los ensayos, incluida la metadata: sin cambios. La preparación final se contrastó nuevamente con su paquete en solo lectura. Los siete huérfanos originales permanecen porque **no se ejecutó el saneamiento**, y los conteos originales siguen siendo 153/4/174/154/233/136/270 y SequelizeMeta=26. No se accedió a producción; no hubo commit, push o merge.
+### 18.5. Pruebas previas aprobadas
 
-### 18.6. Punto de control y condición para 2.3.C
+- **106/106 pruebas sin persistencia:** 99 anteriores pertinentes y las siete unitarias de saneamiento adaptadas al plan definitivo.
+- **19/19 escenarios MySQL reales:** 20/20 en node:test contando el contenedor. Eliminación exacta de siete; conservación de 64 vínculos válidos a Administradores, padres soft-deleted, propietario comercial e historial; 174 permisos y 233 concesiones; no-op, ausencia parcial, nuevos huérfanos/scopes inválidos, padres recuperados, valores cambiados, paquete/destino erróneos y falta de aprobación.
+- La prueba de CLI ejecutó realmente db:migrate --name sobre datos sintéticos, comprobó que solo se agregara esa entrada a SequelizeMeta y luego verificó no-op por el motor. No se ejecutaron migraciones históricas para inicializar el ensayo.
+- **Concurrencia InnoDB real:** dos saneamientos simultáneos producen siete bajas y luego no-op; un padre recuperado por otra conexión antes de su bloqueo se conserva y provoca rechazo seguro.
+- **Fallos inyectados con transacciones reales:** fallo al tercer DELETE y recuento afectado inesperado provocan rollback íntegro. La causa se simula, no el rollback.
+- Los ensayos persistentes utilizaron esquemas aleatorios desechables con las 51 tablas vacías y datos sintéticos; se eliminaron y se verificó su ausencia. Antes de la ejecución original, el runner confirmó que los ensayos no habían cambiado contenido ni DDL de desarrollo.
 
-Antes de ejecutar: confirmación explícita de las seis claves propuestas, mantenimiento real, nuevo preflight si cambió cualquier dato relevante, respaldo privado íntegro y destino inequívoco. Esta entrega solamente prepara.
+No se procedió hasta que todas las pruebas pasaron. No se enviaron comunicaciones ni se autenticaron cuentas reales. Los tests y diagnósticos no activan middleware general, Data Scoping o funcionalidades posteriores.
 
-| Tabla o indicador | Actual | Esperado después de una futura ejecución autorizada, sin otros cambios |
+### 18.6. Resultados y validación posterior
+
+| Tabla o indicador | Antes | Después verificado |
 |---|---:|---:|
-| users / roles / permissions | 153 / 4 / 174 | 153 / 4 / 174 |
-| user_roles / role_permissions | 154 / 233 | 153 / 233 |
-| clientes / cliente_ingenieros | 136 / 270 | 136 / 265 |
-| Vínculos a Administradores sin Ingeniero | 65 | 65 |
-| Huérfanos físicos UserRoles / ClienteIngenieros | 1 / 6 | 0 / 1 |
+| users | 153 | 153 |
+| roles | 4 | 4 |
+| permissions | 174 | 174 |
+| user_roles | 154 | 153 |
+| role_permissions | 233 | 233 |
+| clientes | 136 | 136 |
+| cliente_ingenieros | 270 | **264** |
+| SequelizeMeta | 26 | **27** |
+| Vínculos válidos a Administradores sin Ingeniero | 64, más el huérfano (54,8) | 64 |
+| Huérfanos físicos UserRoles / RolePermissions / ClienteIngenieros | 1 / 0 / 6 | **0 / 0 / 0** |
 
-Estos conteos son expectativas locales, no condiciones rígidas para producción. **La FK ClienteIngenieros→Clientes permanece bloqueada** por la conservación expresa de (54,8), aunque los seis candidatos se retiren correctamente. No se declara saneamiento total de los siete ni habilitación general de 2.3.C. Se requiere una decisión independiente sobre esa relación y nueva validación de integridad antes de cualquier restricción afectada; no se crea ni reasigna el cliente 54.
+Dentro de la ventana se compararon las huellas de contenido y SHOW CREATE TABLE de las 51 tablas con el paquete previo. Para los dos puentes afectados se reconstruyeron únicamente en memoria las siete filas respaldadas, obteniendo exactamente las huellas previas; no hubo INSERT de recuperación. SequelizeMeta se contrastó por la lista completa de nombres: las 26 entradas anteriores más la única migración autorizada. El resto de datos, incluidos usuarios, catálogo, concesiones, clientes, auditoría e historial, permanece idéntico.
+
+Las **51 definiciones físicas permanecen sin cambios**. No se agregaron FK, índices, UNIQUE ni NOT NULL. UserRoles/RolePermissions mantienen PK y UNIQUE redundantes; ClienteIngenieros mantiene su UNIQUE sin PK explícita. codigo y scope_code siguen nullable. La inspección final de las siete tablas relevantes conserva 53 columnas, 14 entradas de índices y cero FK salientes.
+
+El diagnóstico final independiente, de solo lectura, confirmó metadata=27 y ninguna migración pendiente; cero huérfanos, nulos relevantes, pares duplicados y scopes incompatibles; cero referencias clientes.user_id a padres inexistentes. También se comprobaron ausencia de códigos de rol o nombres de permisos nulos/vacíos/duplicados bajo su collation. El único propietario comercial Administrador sin Cliente permanece sin modificación.
+
+### 18.7. Condiciones para 2.3.C y límites de la entrega
+
+**Las precondiciones de datos de este saneamiento están satisfechas para preparar 2.3.C.** La excepción (54,8) ya no queda pendiente ni bloquea por sí misma la FK ClienteIngenieros→Clientes. Antes de incorporar restricciones deben repetirse las comprobaciones con el estado vigente, preparar migraciones versionadas, respaldo y mantenimiento propios y obtener la autorización de esa etapa. No se añadieron restricciones en esta ejecución.
+
+Los 64 vínculos a Administradores son relaciones físicas válidas y no requieren concederles Ingeniero ni borrarlos. El propietario comercial Administrador sin Cliente continúa como asunto funcional independiente; no es un huérfano físico ni justifica reasignar cuentas.
+
+No se ejecutó bootstrap, no se activó RBAC general o Data Scoping, no se modificó el frontend ni se desplegó en producción. No se realizaron commit, push o merge automáticos.

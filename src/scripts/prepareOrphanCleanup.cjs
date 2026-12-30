@@ -40,12 +40,20 @@ async function main() {
     const result = await db.transaction({readOnly:true,isolationLevel:'REPEATABLE READ'},async (transaction) => {
       const state = await cleanup.inspect(db.getQueryInterface(),transaction);
       const snapshot = await cleanup.snapshot(db.getQueryInterface(),transaction);
-      const [[meta]] = await db.query('SELECT COUNT(*) AS count FROM SequelizeMeta',{transaction});
-      const summary = {verifiedDevelopment:true,metadata:meta.count,tables:Object.keys(snapshot).length,counts:state.report.counts,
+      const [metadata] = await db.query('SELECT name FROM SequelizeMeta ORDER BY name',{transaction});
+      const migrationFiles = fs.readdirSync('src/migrations').filter((name)=>name.endsWith('.cjs'));
+      const summary = {verifiedDevelopment:true,metadata:metadata.length,pendingMigrations:migrationFiles.filter((name)=>!metadata.some((row)=>row.name===name)),tables:Object.keys(snapshot).length,counts:state.report.counts,
         orphanUR:state.report.orphanUR,orphanRP:state.report.orphanRP,orphanCI:state.report.orphanCI,
         anomalies:Object.fromEntries(['nullUR','nullRP','nullCI','duplicateUR','duplicateRP','duplicateCI','invalidScopes','softUR','softRP','softCI','missingOwners','otherNonEngineers'].map((key) => [key,state.report[key].length])),
         ownersWithoutCliente:state.report.ownersWithoutCliente.length,administratorsWithoutEngineer:state.report.administratorsWithoutEngineer.length};
       if (mode === '--diagnose-readonly') {
+        if (process.argv.includes('--maintenance-status')) {
+          const [[server]] = await db.query('SELECT @@event_scheduler AS event_scheduler, @@bind_address AS bind_address',{transaction});
+          const [events] = await db.query('SELECT STATUS FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE()',{transaction});
+          const [sessions] = await db.query("SELECT ID, COMMAND, DB FROM information_schema.PROCESSLIST WHERE ID<>CONNECTION_ID() AND USER<>'event_scheduler'",{transaction});
+          const [transactions] = await db.query('SELECT trx_mysql_thread_id FROM information_schema.INNODB_TRX WHERE trx_mysql_thread_id<>CONNECTION_ID()',{transaction});
+          summary.maintenance = {server,enabledEvents:events.filter((event)=>event.STATUS==='ENABLED').length,otherSessions:sessions,otherTransactions:transactions.length};
+        }
         if (process.argv.includes('--physical-schema')) {
           const where = "TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('users','roles','permissions','user_roles','role_permissions','clientes','cliente_ingenieros')";
           summary.physical = {

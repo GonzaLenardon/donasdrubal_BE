@@ -22,6 +22,22 @@
       "table": "cliente_ingenieros",
       "key": {
         "cliente_id": 54,
+        "user_id": 8
+      },
+      "missingParent": {
+        "table": "clientes",
+        "id": 54
+      },
+      "row": {
+        "cliente_id": 54,
+        "user_id": 8,
+        "es_principal": 0
+      }
+    },
+    {
+      "table": "cliente_ingenieros",
+      "key": {
+        "cliente_id": 54,
         "user_id": 9
       },
       "missingParent": {
@@ -99,22 +115,5 @@
       }
     }
   ],
-  "preservedOrphans": [
-    {
-      "table": "cliente_ingenieros",
-      "key": {
-        "cliente_id": 54,
-        "user_id": 8
-      },
-      "missingParent": {
-        "table": "clientes",
-        "id": 54
-      },
-      "row": {
-        "cliente_id": 54,
-        "user_id": 8,
-        "es_principal": 0
-      }
-    }
-  ]
+  "preservedOrphans": []
 }

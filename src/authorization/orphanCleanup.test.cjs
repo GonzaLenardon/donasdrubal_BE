@@ -15,12 +15,12 @@ function fixture() {
   const qi={sequelize:{query:async(sql)=>{const name=sql.match(/ FROM (\w+)/)[1];assert.ok(tables[name]);return [copy(tables[name]),{}];}}};
   return {tables,qi};
 }
-test('plan reducido explícito: seis candidatos y (54,8) protegido por decisión del usuario',async()=>{
+test('plan autorizado: siete candidatos exactos, incluido (54,8), sin excepciones',async()=>{
   const f=fixture(),state=await cleanup.inspect(f.qi);
-  assert.equal(cleanup.validate(state).length,6);
+  assert.equal(cleanup.validate(state).length,7);
   assert.equal(state.report.orphanCI.length,6);
-  assert.ok(!cleanup.plan.entries.some((e)=>e.table==='cliente_ingenieros'&&e.key.cliente_id===54&&e.key.user_id===8));
-  assert.equal(cleanup.plan.preservedOrphans.length,1);
+  assert.ok(cleanup.plan.entries.some((e)=>e.table==='cliente_ingenieros'&&e.key.cliente_id===54&&e.key.user_id===8));
+  assert.equal(cleanup.plan.preservedOrphans.length,0);
 });
 test('diagnóstico distingue padre físico ausente de usuario y cliente soft-deleted',async()=>{
   const f=fixture();
