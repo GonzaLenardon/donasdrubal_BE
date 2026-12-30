@@ -43,7 +43,7 @@ try {
   await Promise.race([listening, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('STARTUP_TIMEOUT')), 15000); })]);
   const response = await fetch('http://127.0.0.1:' + server.address().port + '/');
   assert.equal(response.status, 200);
-  assert.equal(syncCalls, 1);
+  assert.equal(syncCalls, 0);
   assert.equal(forbidden, 0);
   console.log('STARTUP_READONLY_OK ' + JSON.stringify({ status: response.status, syncCalls, reads, dml: 0, ddl: 0 }));
 } finally {

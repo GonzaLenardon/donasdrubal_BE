@@ -22,7 +22,8 @@ Roles.init(
     },
     codigo: {
       type: DataTypes.STRING(64),
-      allowNull: true,
+      allowNull: false,
+      unique: 'rbac_uq_roles_codigo',
     },
     nombre: {
       type: DataTypes.STRING(100),

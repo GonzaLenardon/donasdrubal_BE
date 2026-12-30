@@ -122,6 +122,7 @@ Clientes.init(
     tableName: 'clientes',
     timestamps: true,
     paranoid: true,
+    indexes: [{ name: 'rbac_ix_clientes_user_tipo_deleted', fields: ['user_id', 'tipo_registro', 'deletedAt'] }],
   },
 );
 

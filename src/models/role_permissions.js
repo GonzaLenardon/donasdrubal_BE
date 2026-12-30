@@ -17,7 +17,7 @@ RolePermissions.init(
     },
     scope_code: {
       type: DataTypes.STRING(64),
-      allowNull: true,
+      allowNull: false,
     },
   },
   {
@@ -25,6 +25,7 @@ RolePermissions.init(
     modelName: 'RolePermissions',
     tableName: 'role_permissions',
     timestamps: false,
+    indexes: [{ name: 'rbac_ix_role_permissions_permission_role', fields: ['permission_id', 'role_id'] }],
   },
 );
 

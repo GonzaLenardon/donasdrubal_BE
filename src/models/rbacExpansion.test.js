@@ -64,16 +64,16 @@ const fixture = (initial = {}, { failAdd, failDrop } = {}) => {
   return { state, ddl, populated, queryInterface };
 };
 
-test('modelos: columnas nuevas nullable, VARCHAR(64), sin default ni UNIQUE prematuro', async () => {
+test('modelos actuales 2.3.C: VARCHAR(64) obligatorio, sin default; historia aditiva se prueba separadamente', async () => {
   for (const [model, name] of [[Roles, 'codigo'], [RolePermissions, 'scope_code']]) {
     const attribute = model.rawAttributes[name];
     assert.equal(attribute.type.toSql(), 'VARCHAR(64)');
-    assert.equal(attribute.allowNull, true);
+    assert.equal(attribute.allowNull, false);
     assert.equal(attribute.defaultValue, undefined);
-    assert.equal(attribute.unique, undefined);
+    assert.equal(attribute.unique, model === Roles ? 'rbac_uq_roles_codigo' : undefined);
   }
-  await Roles.build({ nombre: 'Prueba estructural sin persistencia' }).validate();
-  await RolePermissions.build({ role_id: 1, permission_id: 1 }).validate();
+  await assert.rejects(Roles.build({ nombre: 'Prueba estructural sin persistencia' }).validate());
+  await assert.rejects(RolePermissions.build({ role_id: 1, permission_id: 1 }).validate());
 });
 
 test('puentes: PK compuestas explícitas y ningún id artificial al cargar asociaciones', () => {
@@ -98,9 +98,9 @@ test('asociaciones RBAC conservan los puentes, aliases y ausencia de FK nuevas',
   }
 });
 
-test('Permissions mantiene nombre VARCHAR(100), sin activar UNIQUE ni paranoid', () => {
+test('Permissions mantiene nombre VARCHAR(100), UNIQUE técnico y sin paranoid', () => {
   assert.equal(Permissions.rawAttributes.nombre.type.toSql(), 'VARCHAR(100)');
-  assert.equal(Permissions.rawAttributes.nombre.unique, undefined);
+  assert.equal(Permissions.rawAttributes.nombre.unique, 'rbac_uq_permissions_nombre');
   assert.equal(Permissions.options.paranoid, false);
 });
 

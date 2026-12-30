@@ -2,9 +2,9 @@
 
 **Proyecto:** Don Asdrúbal CRM
 
-**Actualización:** 2026-12-29
+**Actualización:** 2026-12-30
 
-**Estado:** etapas 2.3.A y 2.3.B completadas en desarrollo; saneamiento autorizado ejecutado y verificado. Se conservan catálogo, concesiones y autorización actual, sin evaluadores ni enforcement general nuevo.
+**Estado:** etapa 2.3.C ejecutada y verificada en desarrollo: integridad física incorporada, datos conservados y arranque sin sync. Catálogo, concesiones y autorización actual preservados; sin bootstrap, evaluadores ni enforcement general nuevo.
 
 **Catálogo y asignaciones iniciales:** [authorization-design.md, sección 3.29](authorization-design.md#329-catálogo-normalizado-de-permisos).
 
@@ -866,3 +866,150 @@ El diagnóstico final independiente, de solo lectura, confirmó metadata=27 y ni
 Los 64 vínculos a Administradores son relaciones físicas válidas y no requieren concederles Ingeniero ni borrarlos. El propietario comercial Administrador sin Cliente continúa como asunto funcional independiente; no es un huérfano físico ni justifica reasignar cuentas.
 
 No se ejecutó bootstrap, no se activó RBAC general o Data Scoping, no se modificó el frontend ni se desplegó en producción. No se realizaron commit, push o merge automáticos.
+
+## 19. Etapa 2.3.C — Integridad física ejecutada (2026-12-30)
+
+**Estado: implementada, ejecutada y verificada exclusivamente en desarrollo.** Referencia de cierre de 2.3.B y HEAD inicial comprobado: a2ef2b658614f301a40f30d58ecc8a8866e0a448; rama user-permission-v1. No se inició 2.4 ni se activaron RBAC general o Data Scoping.
+
+### 19.1. Diagnóstico, alcance y mantenimiento
+
+Se verificaron el hash del .env backend contra la referencia privada de desarrollo previamente confirmada, UUID real del servidor, versión y DATABASE(). --env development no se utilizó como prueba suficiente del destino. MySQL 8.0.30, tablas InnoDB, IDs INT signed, 27 entradas previas en SequelizeMeta y ninguna migración pendiente antes de preparar esta etapa.
+
+El preflight revalidó tipos, longitudes, nulabilidad, defaults, charsets, collations, índices completos/prefijos, PK/UQ y FK. Se comprobaron cero huérfanos físicos, duplicados relevantes, NULL en codigo/scope_code, identificadores inválidos/vacíos y scopes incompatibles con cada permiso. La comparación de unicidad utiliza GROUP BY bajo la collation física real, incluyendo roles soft-deleted. No se repararon ni reclasificaron datos.
+
+Se conservaron los 64 vínculos válidos a Administradores sin Ingeniero y el único propietario comercial Administrador sin Cliente. Ese propietario es una cuestión funcional independiente, no un huérfano ni una razón para asignarle roles.
+
+La ventana efectiva pausó temporalmente dos procesos php-cgi y dos Nginx, sin cerrarlos; no había backend Node ni SQLyog activos ni tareas programadas escritoras identificadas. Antes y después de la CLI se verificaron cero sesiones/transacciones MySQL ajenas, cero eventos habilitados y cero canales de réplica escritores. Los cuatro procesos se reanudaron correctamente en finally. foreign_key_checks permaneció en 1; no se desactivó tampoco en los ensayos.
+
+Las siete tablas involucradas ocupaban aproximadamente 229.376 bytes de datos e índices según estadísticas InnoDB; no se usó TABLE_ROWS como conteo exacto. Había 781.886.582.784 bytes libres en la unidad del datadir y se reservó un margen mínimo de 64 MiB para copia/backup. Los ALTER podían reconstruir tablas y bloquear escritores. Las dos ejecuciones CLI duraron aproximadamente 3,501 s y 2,760 s; los tiempos son evidencia local, no una garantía para producción.
+
+### 19.2. Columnas y unicidad incorporadas
+
+| Objeto | Definición final | Nombre físico |
+|---|---|---|
+| roles.codigo | VARCHAR(64), CHARACTER SET ascii, COLLATE ascii_bin, NOT NULL, sin default, UNIQUE completo | rbac_uq_roles_codigo |
+| permissions.nombre | UNIQUE completo; conserva VARCHAR(100), utf8mb3_general_ci, IDs y descripciones | rbac_uq_permissions_nombre |
+| role_permissions.scope_code | VARCHAR(64), CHARACTER SET ascii, COLLATE ascii_bin, NOT NULL, sin default | Sin índice UNIQUE ni FK de política |
+
+La unicidad de codigo incluye filas soft-deleted. No se agregó UNIQUE a roles.nombre ni clientes.user_id. No se recreó AUDIT_READ. No hay default GLOBAL/NOT_APPLICABLE, ENUM nuevo, tabla de políticas ni CHECK que duplique el registro backend. La compatibilidad del scope y la autorización funcional siguen dependiendo del backend.
+
+### 19.3. Siete FK aprobadas
+
+Todas utilizan **ON DELETE RESTRICT / ON UPDATE RESTRICT**, sin CASCADE ni SET NULL nuevos.
+
+| Nombre físico | Referencia |
+|---|---|
+| rbac_fk_user_roles_user | user_roles.user_id → users.id |
+| rbac_fk_user_roles_role | user_roles.role_id → roles.id |
+| rbac_fk_role_permissions_role | role_permissions.role_id → roles.id |
+| rbac_fk_role_permissions_permission | role_permissions.permission_id → permissions.id |
+| rbac_fk_cliente_ingenieros_cliente | cliente_ingenieros.cliente_id → clientes.id |
+| rbac_fk_cliente_ingenieros_user | cliente_ingenieros.user_id → users.id |
+| rbac_fk_clientes_user | clientes.user_id → users.id |
+
+clientes.user_id continúa nullable. Las FK validan existencia física, incluidos padres con deletedAt informado; no cambian cardinalidad ni permisos. Las FK preexistentes de otros módulos permanecen idénticas.
+
+### 19.4. Índices y objetos preservados
+
+| Nombre físico | Columnas | Resultado local |
+|---|---|---|
+| rbac_ix_user_roles_role_user | role_id, user_id | Creado, no único |
+| rbac_ix_role_permissions_permission_role | permission_id, role_id | Creado, no único |
+| rbac_ix_cliente_ingenieros_user_cliente | user_id, cliente_id | Creado, no único |
+| rbac_ix_clientes_user_tipo_deleted | user_id, tipo_registro, deletedAt | Creado, no único |
+
+Se crearon estos cuatro porque el diagnóstico no encontró equivalentes adecuados. La migración admite reutilizar índices equivalentes de otro nombre, sin duplicarlos ni apropiarse de ellos para down.
+
+Se conservaron PK(user_id,role_id), PK(role_id,permission_id), sus UNIQUE redundantes y UNIQUE(cliente_id,user_id) de ClienteIngenieros. No se reconstruyeron PK ni se creó una PK o ID artificial para ClienteIngenieros. Las limpiezas opcionales propuestas históricamente en sección 3 no forman parte de esta entrega.
+
+### 19.5. Migraciones y recuperación de DDL
+
+| Archivo nuevo | Operación / estado |
+|---|---|
+| src/migrations/20261230000001-enforce-rbac-identifiers.cjs | Dos NOT NULL, dos UNIQUE y cuatro índices; ejecutada por CLI |
+| src/migrations/20261230000002-enforce-rbac-foreign-keys.cjs | Siete FK RESTRICT; ejecutada por CLI |
+| src/authorization/rbac-integrity-v1.cjs | Definiciones físicas, precondiciones, validación de objetos, up/down recuperables |
+| src/authorization/rbacIntegrity.test.cjs | Siete pruebas unitarias de gates y contratos físicos |
+| src/authorization/rbacIntegrity.mysql.test.cjs | Diecisiete escenarios MySQL y escritores/arranque |
+| src/authorization/runRbacIntegrityTests.cjs | Destino verificado, clones vacíos, pruebas y preservación de desarrollo |
+
+La CLI se ejecutó dos veces con db:migrate --env development --name <archivo>, seleccionando únicamente los archivos anteriores. Ambos terminaron con código 0; verificación completa al **2026-12-30 13:52:42 UTC**. No se ejecutaron migraciones ajenas a 2.3.C.
+
+Las entradas se protegen mediante RBAC_INTEGRITY_APPROVAL —huella de las definiciones de esta versión—, RBAC_INTEGRITY_MAINTENANCE=CONFIRMED_WRITERS_STOPPED y RBAC_INTEGRITY_TARGET con la identidad verificada. Se suministraron solo a los procesos CLI, sin modificar .env. Los controles no sustituyen la detención real de escritores ni el respaldo.
+
+Cada migración valida todos los objetos existentes y los datos antes del primer ALTER, verifica cada definición después de aplicarla y compara huellas de los siete modelos involucrados. Un objeto del nombre previsto con definición incompatible provoca rechazo; no se elimina ni reemplaza automáticamente. Los cambios ya compatibles se reconocen para reanudar una ejecución parcial. No se imponen cantidades globales de usuarios/clientes/roles.
+
+**No existe una transacción global de DDL:** MySQL confirma ALTER TABLE implícitamente. Ante fallo, mantener mantenimiento, inspeccionar el estado físico y logs de cada paso y reejecutar controladamente la migración pendiente si los objetos son compatibles. La CLI podrá completar la metadata tras reconocer un postestado correcto; no editar SequelizeMeta manualmente para ocultar un fallo.
+
+Los down retiran únicamente objetos con los nombres propios de esta entrega. Bajar primero la migración de FK y después la de columnas/índices; se rechaza el orden inverso o quitar un índice necesario sin cobertura preservada para una FK. Se preservan índices/FK equivalentes ajenos. Se restaura la nulabilidad anterior de codigo/scope_code, conservando VARCHAR(64), ascii/ascii_bin y sus valores; no se borran columnas ni filas, ni se recrean huérfanos. up/down y fallos intermedios se ensayaron solo en esquemas sintéticos; no se ejecutó down sobre desarrollo.
+
+Las dos migraciones y rbac-integrity-v1.cjs quedan congelados tras su aplicación; futuras correcciones requieren nuevo versionado. Las migraciones previas, el plan de 2.3.B, orphanCleanup.cjs y los artefactos/registros V1 históricos conservaron sus hashes.
+
+### 19.6. Modelos y arranque
+
+| Archivo existente modificado | Adecuación |
+|---|---|
+| src/models/roles.js | codigo obligatorio y UNIQUE técnico nombrado |
+| src/models/permissions.js | UNIQUE técnico nombrado de nombre |
+| src/models/role_permissions.js | scope_code obligatorio e índice inverso |
+| src/models/user_roles.js | Índice inverso, PK compuesta intacta |
+| src/models/clientesIngenieros.js | Índice inverso, UNIQUE previo y ausencia de ID/PK artificial intactos |
+| src/models/clientes.js | Índice compuesto de propietario/tipo/deletedAt, propietario nullable |
+| server.js | Retirado db.sync del arranque; estructura exclusivamente por migraciones |
+| src/authorization/verifyAdministrativeStartup.js | Exige cero llamadas a sync y barrera de solo lectura |
+| src/models/rbacExpansion.test.js | Aserciones de modelos actuales adaptadas; pruebas de DDL histórico nullable intactas |
+| docs/authorization-data-model.md | Esta sección y estado general |
+
+Se conservaron aliases y asociaciones, constraints:false, timestamps, paranoid, hooks bcrypt/auditoría y serialización. No se activaron constraints:true indiscriminadamente ni cascadas ORM. Las collations por columna son responsabilidad de las migraciones, no de un sync regenerado desde modelos.
+
+Retirar sync evita que la metadata de índices provoque DDL adicional al arrancar —por ejemplo, crear un índice duplicado cuando otra instancia reutiliza uno equivalente con distinto nombre—. El despliegue debe aplicar sus migraciones antes de iniciar la aplicación. No se introdujeron dependencias ni nuevas tablas.
+
+### 19.7. Respaldo privado y límites de recuperación
+
+Se creó el directorio privado rbac-stage23c-b23172a2c1feb6b19ddd474f1c772f82, fuera del repositorio y con ACL restringida al usuario y SYSTEM, reutilizando la preparación segura existente. Los respaldos previos permanecen conservados.
+
+Se guardaron el esquema anterior completo por SHOW CREATE TABLE, metadata de las 51 tablas, huellas/conteos, 27 entradas previas de SequelizeMeta, estado de mantenimiento y un dump de datos de **5.250.279 bytes**. Se usó mysqldump 8.0.30 con snapshot transaccional, INSERT por fila y columnas completas. Se conciliaron los INSERTs de cada tabla con sus conteos exactos y se verificó SHA-256 releyendo el archivo.
+
+El dump no contiene instrucciones para desactivar foreign_key_checks/unique_checks. La credencial temporal privada de conexión se eliminó al terminar la exportación. El respaldo de datos contiene valores reales sensibles necesarios para recuperar la base; no se imprimieron ni incorporaron al repositorio.
+
+Se conservaron estados/logs de ambas CLI, esquema y huellas posteriores, prueba de arranque y execution-verified.json. Se comprobó que no existen vistas, triggers, eventos o rutinas adicionales que faltaran en la captura; auxiliary-schema.json lo registra. backup-manifest.json reúne y verifica checksums de 20 archivos privados. La ubicación local se entrega al responsable, no se convierte en una dependencia de las migraciones.
+
+La comprobación del backup cubrió integridad, contenido por conteos y definiciones; **no se restauraron datos reales en los ensayos**. Para una recuperación catastrófica autorizada: preparar un entorno vacío, crear tablas/índices a partir del esquema respaldado posponiendo sus FK, cargar el dump y reinstalar las FK originales con checks activos, verificando huellas antes de usar esa instancia. No cargarlo indiscriminadamente sobre la base existente ni desactivar validaciones.
+
+Si solamente se requiere recuperar un DDL parcial, la primera opción es continuar up desde el estado compatible inspeccionado; una reversión autorizada usa down en el orden indicado y no necesita modificar datos. Ningún mecanismo promete rollback atómico global de varios ALTER.
+
+### 19.8. Pruebas y evidencia
+
+- **113/113 pruebas sin persistencia:** 106 anteriores pertinentes más siete nuevas de integridad. Las pruebas históricas de las migraciones V1 y del saneamiento se conservaron; solo se actualizaron las expectativas de los modelos actuales de 2.1.
+- **17/17 escenarios MySQL:** 18/18 en node:test contando el contenedor. Se ejecutaron antes de migrar desarrollo y se repitieron después, incluidos scope_code sin default y los siete errores FK con los otros padres existentes para aislar cada referencia.
+- Rechazo de codigo NULL/duplicado, incluyendo soft-deleted, nombres de permisos duplicados bajo collation, scope NULL/omitido y todas las referencias inexistentes.
+- RESTRICT ante eliminación física y cambio de claves padre; bajas lógicas e historia conservadas; clientes.user_id NULL y dos clientes por propietario permitidos.
+- Escritores administrativos de 2.3.A, bcrypt, asignación de roles, permisos/roles personalizados y provisión/conversión comercial transaccional correctos con FK activas. Fallo intermedio de provisión revierte y no comunica antes de commit; último SA sigue protegido por backend.
+- DDL parcial confirmado en fundamentos, FK y down: error inyectado, estado parcial real inspeccionado y reejecución sin pérdida de datos. Se probó reutilización de índice ajeno, orden seguro de down, rechazo de objeto incompatible y precondiciones fallidas sin reparación.
+- CLI selectiva, dos entradas de metadata y correspondencia de modelos/esquema. Arranque real con barrera de lectura: HTTP 200, syncCalls=0, DDL=0, DML=0.
+- Clones vacíos de las 51 tablas y datos exclusivamente sintéticos, sin usar foreign_key_checks=0. Se reconstruyeron fielmente las FK originales del fixture después de crear todos sus padres vacíos; no se cambiaron las FK originales. Los esquemas desechables se eliminaron y se verificó su ausencia.
+
+Los fallos se simularon para probar recuperación, pero los ALTER y las transacciones comerciales fueron reales dentro del ensayo. No se fabricaron sesiones de usuarios reales ni se enviaron comunicaciones reales.
+
+### 19.9. Resultados finales y continuación
+
+| Tabla | Antes | Después |
+|---|---:|---:|
+| users | 153 | 153 |
+| roles | 4 | 4 |
+| permissions | 174 | 174 |
+| user_roles | 153 | 153 |
+| role_permissions | 233 | 233 |
+| clientes | 136 | 136 |
+| cliente_ingenieros | 264 | 264 |
+| SequelizeMeta | 27 | **29** |
+
+Las huellas del contenido de las 50 tablas funcionales permanecen idénticas; SequelizeMeta conserva exactamente sus 27 nombres anteriores y agrega solo los dos archivos de 2.3.C. No se eliminaron, insertaron ni modificaron datos funcionales durante la ejecución original.
+
+Se contrastó toda la metadata de columnas, índices y constraints del esquema: únicamente las dos nulabilidades, los dos UNIQUE, los cuatro índices y las siete FK previstos. Los otros objetos permanecen idénticos; no se agregaron índices implícitos adicionales ni se alteraron las FK de otros módulos. Los 64 vínculos a Administradores y el propietario comercial observado conservan sus valores.
+
+El diagnóstico final confirma cero huérfanos físicos, duplicados, NULL restringidos, identificadores inválidos y scopes incompatibles; siete FK RESTRICT, dos UNIQUE completos, dos NOT NULL sin default y cuatro índices válidos. No quedan migraciones pendientes. El arranque real del backend se verificó después de aplicar las restricciones y conservó datos/esquema.
+
+**Están dadas las condiciones de integridad y escritores para preparar 2.4 — Bootstrap del primer Superadmin.** Esa etapa requiere su propia autorización y selección explícita de cuenta; no se creó ni asignó el primero aquí. La cuestión comercial del propietario Administrador sin Cliente continúa separada y no impide las FK.
+
+No hubo acceso a producción, cambios frontend, bootstrap, RBAC general, Data Scoping, commit, push o merge. El futuro despliegue productivo exige identidad y compatibilidad verificadas, respaldo propio, pruebas, mantenimiento y autorización independientes; las migraciones no dependen de IDs globales, cantidades locales, rutas Windows o respaldos de desarrollo.

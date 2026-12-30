@@ -24,6 +24,7 @@ ClienteIngenieros.init(
     modelName: 'ClienteIngenieros',
     tableName: 'cliente_ingenieros',
     timestamps: false,
+    indexes: [{ name: 'rbac_ix_cliente_ingenieros_user_cliente', fields: ['user_id', 'cliente_id'] }],
     id: false,
   },
 );

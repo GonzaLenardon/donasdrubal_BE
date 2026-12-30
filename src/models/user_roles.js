@@ -21,6 +21,7 @@ UserRoles.init(
     modelName: 'UserRoles',
     tableName: 'user_roles',
     timestamps: false,
+    indexes: [{ name: 'rbac_ix_user_roles_role_user', fields: ['role_id', 'user_id'] }],
   },
 );
 
