@@ -1284,3 +1284,110 @@ La entrega de esta etapa modifica solamente **`docs/authorization-data-model.md`
 **Limitación vigente:** el login heredado continúa utilizando `roles[0]`. Se conserva ADMINISTRADOR y se añade SUPERADMIN; no se reordenan roles para alterar el contrato de login ni se introduce un bypass general. El reconocimiento de Superadmin comprobado corresponde a la seguridad administrativa ya implementada; no supone autorización general de todos los endpoints.
 
 La siguiente etapa requiere su propio alcance y autorización, partir de este bootstrap cerrado, preservar la auditoría y la protección transaccional del último Superadmin, y verificar permisos vigentes/múltiples roles sin confiar en JWT. RBAC general, Data Scoping y adaptación de frontend siguen pendientes. **2.4.B finaliza sin implementar etapas posteriores.**
+
+## 22. Etapa 3.1 — Infraestructura central RBAC preparada (2026-12-31)
+
+### 22.1. Componentes implementados y reutilización
+
+Se implementó la infraestructura central de identidad y concesiones de la alternativa B, **sin conectar los nuevos middleware a las rutas funcionales existentes**. Las decisiones funcionales, matriz 3.29, los 174 permisos y sus estados, el registro declarativo V1, concesiones y asignaciones permanecen intactos. Las referencias históricas a etapa 3.1 de diseño documental no equivalen a esta implementación operativa del 2026-12-31.
+
+| Archivo nuevo | Responsabilidad |
+|---|---|
+| `src/authorization/readAuthorizationState.js` | Consulta compartida de roles, usuarios, enlaces, permisos y concesiones; resolución de roles activos. Reutilizada por seguridad administrativa e infraestructura nueva. |
+| `src/authorization/sessionToken.js` | Extrae exactamente la llamada existente `jwt.verify(token, process.env.SECRET)` sin cambiar opciones, firma o expiración. |
+| `src/services/AuthorizationService.js` | Snapshot consistente de lectura, contexto inmutable, acumulación multirrol y decisión funcional AND/OR con conservación de procedencia y scopes. |
+| `src/services/authorization.js` | Composición del servicio con los modelos existentes; no agrega caché de permisos entre solicitudes. |
+| `src/middlewares/rbac.js` | `authenticate`, `authorize` y fábrica inyectable para pruebas; contexto por petición y errores seguros. |
+| `src/authorization/centralRbac.test.js` | Casos unitarios de identidad, concesiones, combinación, errores, revocación y aislamiento. |
+| `src/authorization/centralRbac.mysql.test.js` | Integración HTTP/MySQL con datos exclusivamente sintéticos, cambios confirmados y arranque heredado. |
+
+Archivos existentes modificados: este documento, `AdministrativeSecurityService.js`, `middlewares/auth.js` y `runSuperadminBootstrapTests.cjs`. En el servicio administrativo se extrajeron únicamente sus consultas/selección de roles activos: conserva el orden de lectura, atributos originales, `FOR UPDATE`, transacción, mutex, auditoría, techo de delegación, cuentas protegidas y protección del último SA. No se utilizó su método de autorización administrativa para conferir privilegios a usuarios de negocio ni se introdujo una identidad administrativa ficticia.
+
+Se reutilizan `validId`, validación de identificadores/códigos, `canonicalPermission`, `policyState`, el manifiesto canónico y la compatibilidad del registro central. No se importan escritores de inicialización ni se reponen concesiones revocadas. El runner existente recibió únicamente la modalidad optativa `--central-rbac`, manteniendo su modalidad original y las verificaciones/limpieza del esquema sintético; no se duplicó la infraestructura de creación de fixtures.
+
+### 22.2. Identidad y contexto de autorización
+
+`AuthorizationService.resolve(actorId)` recibe una identidad backend previamente verificada, nunca un `user_id` solicitado por body/query como prueba de autenticación. Inicia una transacción de lectura con aislamiento `REPEATABLE READ` y obtiene las cinco colecciones compartidas sin `FOR UPDATE` ni mutex administrativo. La resolución usa un único snapshot consistente; un cambio confirmado de roles/grants se refleja en la siguiente petición. No hay Redis, TTL, caché persistente ni nuevas tablas.
+
+Usuario vigente significa fila existente con `deletedAt IS NULL`. Se consultan explícitamente atributos seguros del usuario, excluyendo password/salt; no se alteran cuentas ni credenciales. Se resuelven **todos** los roles vinculados, se excluyen los eliminados lógicamente y se rechazan referencias/códigos ambiguos. Tener identidad sin roles o un rol sin grants es válido: no proporciona capacidades funcionales. No se agregan permisos implícitos por ser Administrador, Ingeniero o Cliente.
+
+El contexto inmutable `req.auth` contiene:
+
+- `user`: ID y datos básicos verificados desde DB, sin secretos.
+- `roles`: todos los roles vigentes y sus códigos técnicos.
+- `isSuperadmin`: únicamente desde un vínculo vigente a `roles.codigo='SUPERADMIN'` inequívoco.
+- `permissions`: identificadores efectivos únicos, ordenados, de contratos canónicos ACTIVE presentes inequívocamente en DB.
+- `grants` y `grantsFor(code)`: concesiones conservando ID del permiso, ID/código/nombre del rol de origen, `scope_code`, procedencia, referencia de restricciones y decisión funcional del catálogo, y estado de compatibilidad/política.
+- `has(code)`: informa posesión funcional; **no demuestra autorización para un registro particular**.
+
+Para roles comunes se acumulan todas las concesiones compatibles de sus roles, sin que la ausencia en otro rol anule una válida. Se deduplican los IDs efectivos sin perder concesiones del mismo permiso desde roles/scopes diferentes. Desconocidos, futuros, scopes incompatibles y referencias de permiso no resolubles no conceden. Una duplicidad de identidad canónica en el catálogo DB se deniega para ese permiso; el alias histórico `AUDIT_READ` se concilia en lectura a `audit.view`, sin crear filas ni aceptar ese alias como identificador de nueva declaración de ruta.
+
+SUPERADMIN recibe concesiones derivadas globales para contratos **ACTIVE** presentes en DB, con origen `SUPERADMIN`, sin requerir `RolePermissions` individuales. No usa nombre visible, ID fijo ni orden de roles. El rol puede estar después de ADMINISTRADOR. La excepción global no habilita los 12 contratos FUTURE, identificadores desconocidos o nuevas rutas, ni elimina integridad, reglas de negocio, auditoría o controles administrativos reservados. Una concesión individual indebida al rol SA no se utiliza como fuente de su autoridad.
+
+### 22.3. Interfaz de authenticate y compatibilidad temporal
+
+```javascript
+import { authenticate, authorize } from './middlewares/rbac.js';
+```
+
+`authenticate(req,res,next)` mantiene el transporte vigente mediante cookie `Token` y reutiliza la misma verificación JWT que `verifyToken`, incluyendo expiración y condiciones de firma. No agrega bearer tokens, issuer/audience, duración o algoritmos propios ni modifica login/cookies. Tras verificar JWT valida el ID y cuenta vigente y resuelve el contexto actual desde DB. Ausencia/token inválido o vencido/ID inválido/cuenta inexistente o soft-deleted: **401**.
+
+Se conserva `req.user = { id, email, rol }`: ID/email provienen de la cuenta verificada y `rol` conserva el dato heredado del JWT exclusivamente para compatibilidad. **Ni `req.user.rol` ni permisos/roles de JWT son autoridad del nuevo middleware.** Los consumidores nuevos deben usar `req.auth` y `authorize`; no introducir `verifyRole(req.user.rol)` como sustituto de RBAC. No se reinterpretan ni sustituyen masivamente controles legacy. El login sigue emitiendo su primer rol conforme a 21.5.
+
+El contexto se reutiliza mediante un `WeakMap` privado por petición, incluida la promesa de resolución concurrente. No se toma un `req.user`, `req.auth`, body o cookie modificados como concesión ya validada. `authorize` requiere autenticación producida por el mismo conjunto de middleware y comprueba que la cookie no haya cambiado; un `req.auth` inyectado no autentica. Dos peticiones con el mismo JWT consultan DB por separado. La resolución fallida no se reutiliza para dar acceso con datos anteriores.
+
+La composición de modelos es diferida hasta utilizar la infraestructura nueva; no incorpora resolución RBAC a todas las solicitudes actuales. El único cambio al middleware heredado es sustituir su llamada JWT por el helper idéntico compartido. `verifyRole`, rutas, login y respuestas heredadas permanecen con su comportamiento anterior, verificado en regresión.
+
+### 22.4. Interfaz de authorize y límite de Data Scoping
+
+Declaraciones de ejemplo para una integración posterior, **no añadidas al router en esta etapa**:
+
+```javascript
+const lectura = [authenticate, authorize('clientes.view')];
+const edicionEspecial = [
+  authenticate,
+  authorize(['clientes.update', 'clientes.price_list.assign'], { mode: 'AND' }),
+];
+const alternativa = [
+  authenticate,
+  authorize(['clientes.view', 'stock.view'], { mode: 'OR' }),
+];
+```
+
+Un string declara un permiso individual. Un array requiere `mode:'AND'` o `mode:'OR'` explícito, incluso si contiene un único elemento. Vacíos, tipos/opciones/modos inválidos e identificadores sin contrato canónico provocan `TypeError` al declarar, antes de atender solicitudes. Un permiso FUTURE conocido puede declararse pero no autoriza a nadie, incluido SA. Autenticado sin capacidad funcional: **403/PERMISSION_DENIED**. Error de consulta/estado de autorización no resoluble: **503/AUTHORIZATION_UNAVAILABLE**, sin SQL, credenciales o detalles internos y sin continuar al handler. La infraestructura no escribe auditorías durante estas consultas de identidad/concesiones.
+
+Una decisión satisfactoria queda en `req.authorization`, con modo, permisos exigidos, concesiones de cada permiso y alternativas utilizables. AND exige una concesión completa por cada permiso; OR acepta al menos una rama completa. Se conserva `recordAuthorized:false`: el resultado funcional **no declara validados un registro, proyección de campos, estado, destinatario ni regla de negocio**.
+
+Separación de alcances en esta preparación:
+
+- `GLOBAL` y `NOT_APPLICABLE` no requieren resolver pertenencia; pueden superar la puerta funcional si su compatibilidad es válida. GLOBAL sigue siendo específico del permiso; NOT_APPLICABLE no se convierte en GLOBAL sobre otro dominio. Las restricciones/proyecciones y servicios administrativos siguen siendo obligatorios.
+- Todos los alcances de pertenencia, como `LINKED_CLIENTS`, `OWN_CLIENT`, `OWN_USER` y los específicos de remitos/alertas/notas/precios, quedan **sin evaluador**. Aunque exista concesión funcional válida, `authorize` responde **403/DATA_SCOPING_REQUIRED** si no hay una alternativa completa que no necesite ese evaluador. No existe opción `functionalOnly`, callback o flag de caller que suprima esta protección.
+- Los estados declarativos V1 `evaluatorImplemented:false` y `operationallyEnabled:false` se conservan como metadata histórica; no se editaron ni se activaron evaluadores desde JSON. La infraestructura actual únicamente distingue las dos primitivas sin pertenencia de las políticas que necesitan Data Scoping; no implementa búsquedas/predicados de clientes, remitos, facturas o servicios.
+- Superadmin utiliza su alcance global automático para permisos activos; ello no resuelve restricciones ajenas a pertenencia ni elimina los controles reservados ya implementados.
+
+Caso obligatorio verificado: un rol concede `clientes.view/GLOBAL` y otro `clientes.update/LINKED_CLIENTS`. La consulta funcional puede autorizarse; actualización queda funcionalmente concedida pero bloqueada operativamente hasta implementar/validar su pertenencia. En AND no se toma el GLOBAL de lectura para cumplir actualización. En OR con `stock.view/NOT_APPLICABLE`, solo la rama stock es utilizable; no se entrega actualización vinculada como alternativa global.
+
+La activación por módulos deberá incorporar evaluación real antes del acceso al recurso. Obtener `grantsFor()`/`has()` y filtrar después de consultar datos sin alcance no es una alternativa autorizada. No se resolvieron PC-3, PC-4 o PC-AUX ni se habilitaron funciones futuras.
+
+### 22.5. Pruebas, preservación y continuación
+
+Se verificaron **142 casos sin persistencia**: las **119 pruebas anteriores pertinentes** y las **23 nuevas** de infraestructura central; la suite nueva final pasó 23/23. Se cubren los 22 requisitos de la solicitud con casos unitarios, integración y regresión: JWT ausente/inválido/vencido, cuentas no vigentes, roles/grants vacíos, multirrol, duplicación, procedencia, AND/OR, desconocidos/incompatibles/futuros, ausencia de poderes implícitos de Administrador, SA con/sin otros roles, revocación con JWT anterior, error DB, scopes cerrados, retirada de sesión, propagación de errores del handler y comportamiento heredado.
+
+La suite MySQL nueva pasó **9/9 escenarios** (10/10 contando contenedor). Realizó HTTP real y transacciones de fixtures sintéticos, comprobando revocaciones y cambios de scope confirmados antes de la siguiente solicitud con el mismo JWT, revocación de SUPERADMIN, fallo de repositorio, una carga por petición, ausencia de DML/FOR UPDATE/auditoría durante resolución, y arranque sin activación. La regresión administrativa pasó **26/26 escenarios** (27/27 con contenedor), incluyendo HTTP heredado, delegación, concurrencia, último SA, bcrypt y provisión comercial. La modalidad original del runner y la regresión de bootstrap pasaron **16/16 escenarios** (17/17 con contenedor). Todos los esquemas de ensayo fueron eliminados y se comprobó su ausencia. El arranque real respondió HTTP 200, `syncCalls=0`, DML=0 y DDL=0.
+
+Comandos ejecutados desde backend, usando `REF_RESPALDO` como referencia privada verificada de desarrollo:
+
+```text
+node --test src/services/AuditLogService.test.js src/services/reportes/remitosFaltantesService.test.js src/services/pricingService.test.js src/services/disponiblePrefacturacionService.test.js src/services/facturacionPorItemService.test.js src/models/rbacExpansion.test.js src/authorization/rbacInitializationV1.test.js src/authorization/administrativePolicy.test.js src/authorization/orphanCleanup.test.cjs src/authorization/rbacIntegrity.test.cjs src/authorization/superadminBootstrap.test.js src/authorization/centralRbac.test.js
+node --test src/authorization/centralRbac.test.js
+node src/authorization/runSuperadminBootstrapTests.cjs --authorized-disposable-schema REF_RESPALDO --central-rbac
+node src/authorization/runAdministrativeMysqlTests.cjs --authorized-disposable-schema REF_RESPALDO
+node src/authorization/runSuperadminBootstrapTests.cjs --authorized-disposable-schema REF_RESPALDO
+git diff --check
+```
+
+Los runners identifican exactamente la instancia y la configuración antes de clonar estructura vacía; la base de origen permanece en lectura. No se restauraron datos reales ni se fabricaron sesiones de cuentas reales para revocar/escalar. Se comparó contenido/DDL de las 51 tablas y metadata antes/después de los ensayos; las cuentas, asignaciones, catálogo, concesiones y auditoría de desarrollo permanecieron intactos. Se mantienen users=153, roles=4, permissions=174, user_roles=154, role_permissions=233, clientes=136, cliente_ingenieros=264 y SequelizeMeta=29, con un Superadmin activo y cero concesiones individuales a SUPERADMIN. No se ejecutaron migraciones ni DDL/DML sobre desarrollo.
+
+No se cambiaron frontend, modelos, login, rutas, migraciones/seeders, manifiesto/registro V1, dependencias o configuración; no hubo producción, commit, push o merge. La modificación de `auth.js` reutiliza el helper JWT sin activar `authenticate/authorize` globalmente; el refactor administrativo no modifica sus garantías.
+
+**Para iniciar 3.2:** definir y autorizar el alcance del primer módulo, implementar/verificar sus evaluadores y proyecciones antes de habilitar datos vinculados/propios, preservar restricciones/AND/OR por concesión y las invariantes administrativas, declarar explícitamente cada ruta y probar accesos directos, archivos y efectos secundarios. La nueva infraestructura por sí sola no convierte el frontend ni los endpoints heredados en RBAC. **La etapa 3.1 termina con infraestructura preparada y sin enforcement general activado.**

@@ -1,6 +1,7 @@
 import { Op } from 'sequelize';
 import { randomUUID } from 'node:crypto';
 import { administrativeTransaction } from '../authorization/administrativeTransaction.js';
+import { readAuthorizationState, activeRolesFor } from '../authorization/readAuthorizationState.js';
 import {
   AdministrativeError, fail, validId, fields, text, RESERVED_ROLES, COMMON_ROLES,
   roleCodeValid, canonicalPermission, permissionCode, validateGrant, policyState,
@@ -16,22 +17,11 @@ export class AdministrativeSecurityService {
   }
 
   async snapshot(actorId, transaction = null, userIds = []) {
-    const { Users, Roles, UserRoles, Permissions, RolePermissions } = this.models;
-    const lock = transaction ? { lock: transaction.LOCK.UPDATE } : {};
-    const roles = await Roles.findAll({ paranoid: false, order: [['id', 'ASC']], transaction, ...lock });
-    const ids = [...new Set([validId(actorId, 'actor'), ...userIds.map((id) => validId(id))])].sort((a, b) => a - b);
-    const users = await Users.findAll({ where: { id: { [Op.in]: ids } }, paranoid: false, order: [['id', 'ASC']], transaction, ...lock });
-    const links = await UserRoles.findAll({ where: { user_id: { [Op.in]: ids } }, order: [['user_id', 'ASC'], ['role_id', 'ASC']], transaction, ...lock });
-    const permissions = await Permissions.findAll({ order: [['id', 'ASC']], transaction, ...lock });
-    const grants = await RolePermissions.findAll({ order: [['role_id', 'ASC'], ['permission_id', 'ASC']], transaction, ...lock });
+    const { roles, users, links, permissions, grants } = await readAuthorizationState(this.models, { actorId, transaction, userIds });
     const ctx = { service: this, transaction, roles, users, links, permissions, grants, afterCommit: [], write: options(transaction) };
     ctx.actor = users.find((row) => row.id === Number(actorId) && !row.deletedAt);
     if (!ctx.actor) fail('ACTOR_NOT_ACTIVE', 'La cuenta autenticada no está vigente', 401);
-    ctx.rolesFor = (id) => {
-      const result = links.filter((link) => link.user_id === Number(id)).map((link) => roles.find((role) => role.id === link.role_id));
-      if (result.some((role) => !role || !roleCodeValid(role.codigo))) fail('AMBIGUOUS_ROLES', 'Asignaciones de rol ambiguas');
-      return result.filter((role) => !role.deletedAt);
-    };
+    ctx.rolesFor = (id) => activeRolesFor({ roles, links }, id);
     ctx.actorRoles = ctx.rolesFor(ctx.actor.id);
     if (ctx.actorRoles.some((role) => roles.filter((other) => other.codigo === role.codigo).length !== 1)) fail('AMBIGUOUS_ROLE_CODE', 'Identidad de actor ambigua');
     ctx.isSA = ctx.actorRoles.some((role) => role.codigo === 'SUPERADMIN');

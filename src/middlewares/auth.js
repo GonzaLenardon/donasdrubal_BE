@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import { verifySessionToken } from '../authorization/sessionToken.js';
 import { getAuditContext } from '../services/auditContext.js';
 
 export const verifyToken = (req, res, next) => {
@@ -15,7 +15,7 @@ export const verifyToken = (req, res, next) => {
     }
 
     // Verificar y decodificar el token
-    const decoded = jwt.verify(token, process.env.SECRET);
+    const decoded = verifySessionToken(token);
 
     // Agregar la info del usuario al request
     req.user = {
