@@ -1185,3 +1185,102 @@ Procedimiento propuesto, **sin ejecutarlo en 2.4.A**:
 8. Ante respuesta incierta, usar solo la repetición del mismo plan/aprobación vigente para reconocer su recibo; tras expiración, inspeccionar estado/auditoría sin abrir otro bootstrap. Un resultado inconsistente exige procedimiento excepcional distinto, nunca otra cuenta elegida automáticamente.
 
 Formato mínimo de autorización final de ejecución futura: «Autorizo 2.4.B para la instancia UUID …, versión …, esquema …, cuenta `user_id=…`, plan UUID …, operador …; revisé la identidad de la cuenta, sus roles/referencias comerciales y las advertencias …; autorizo exclusivamente añadir la relación SUPERADMIN y su auditoría transaccional». Debe corresponder al plan vigente y complementarse con la aprobación firmada por la autoridad registrada. **No se solicita ni se presupone esa autorización al cerrar 2.4.A.**
+
+## 21. Etapa 2.4.B — Primer Superadmin de desarrollo ejecutado (2026-12-31)
+
+### 21.1. Selección expresa, entorno y autorización
+
+El responsable identificó expresamente su cuenta mediante el email `articowh@hotmail.com`. La consulta exacta encontró una sola cuenta: **Pola, `user_id=1`**, vigente (`Users.deletedAt IS NULL`), con **ADMINISTRADOR** (`role_id=1`), sin SUPERADMIN ni referencias en `Clientes.user_id` o `ClienteIngenieros`. No se seleccionó el primer Administrador ni se creó una cuenta. Se decidió añadir un rol, conservando la asignación anterior.
+
+Se trabajó exclusivamente en `user-permission-v1`. El repositorio estaba limpio al iniciar; se capturaron las huellas de 473 archivos de backend/frontend y sus `.env` para preservar el estado existente. Se revisaron las decisiones funcionales y los mecanismos de 2.4.A/seguridad administrativa; no se rediseñó ni duplicó el bootstrap.
+
+Destino verificado contra la referencia privada de desarrollo y los bytes exactos de configuración:
+
+| Dato | Valor verificado |
+|---|---|
+| Instancia MySQL (`@@server_uuid`) | `d3afc519-a86f-11f1-be65-c4da26039964` |
+| Versión | `8.0.30` |
+| Esquema | `donasdrubal` |
+| Migraciones aplicadas / pendientes | 29 / 0 |
+| Rol SUPERADMIN | `role_id=4`, código técnico único, vigente, sin concesiones individuales |
+| Estado previo | Cero asignaciones, incluidas cuentas soft-deleted; cero evidencia privilegiada previa |
+
+Se preparó una autoridad Ed25519 nueva del responsable, con clave privada y referencia fuera del workspace, bajo ACL de `dago_` y SYSTEM. La autoridad es `responsable-proyecto-2.4B-3d933bbe-f8c1-4325-97a0-790cf09066eb`; no se reutilizaron claves sintéticas ni se sustituyó el manifiesto histórico. El operador fue `codex-cli-2.4.B`, cuenta OS `dago_`, host `DESKTOP-KJ0P02C`.
+
+Se presentó el plan **`71c6e7ac-a2a7-47c7-9070-4890e93f452e`**, creado a las 09:45:35 y vigente hasta las 10:00:35 del 31/12/2026, hora argentina (UTC−03). Incluía cuenta, roles, entorno, referencia/autoridad, operación y advertencias:
+
+- `LEGACY_LOGIN_FIRST_ROLE`: login heredado usa el primer rol; asignar SUPERADMIN no activa enforcement general.
+- `EXISTING_ROLES`: se conserva ADMINISTRADOR.
+
+El responsable respondió afirmativamente a la solicitud específica de autorizar **ese plan, esa cuenta, esa instancia, las dos advertencias y la referencia/autoridad preparada**. Solo después se generó mediante `approve` la aprobación firmada **`15f4c0a9-c726-4956-8419-01571aad600c`**. La aprobación no se dedujo de la elección del email ni de la autorización de pruebas.
+
+### 21.2. Respaldo y controles inmediatamente anteriores
+
+Se creó un respaldo actualizado en `%LOCALAPPDATA%\DonAsdrubal\Backups\rbac-stage24b-58333081-ac24-4183-a2a9-df22d08e2909`, externo al repositorio y con ACL privada. Contiene referencia de destino, definiciones `SHOW CREATE TABLE` de las 51 tablas, snapshot de huellas/conteos, metadata completa y dump de datos de **5.249.650 bytes**, más manifiesto de verificación.
+
+Se usó mysqldump 8.0.30 con snapshot transaccional, sin locks de tablas, sin DDL en origen, INSERT por fila, columnas completas y representación hexadecimal de binarios. Se verificaron los conteos de INSERTs de todas las tablas, integridad de los archivos mediante relectura y correspondencia de las definiciones. No hay instrucciones para desactivar `foreign_key_checks`/`unique_checks` en el dump. La credencial temporal privada se eliminó al terminar. No se mostraron registros sensibles, credenciales, claves o firmas ni se incorporaron al repositorio.
+
+No había vistas, triggers, eventos o rutinas adicionales fuera de la captura. La comprobación de recuperabilidad cubre archivos, definiciones y conteos; **no se restauraron datos reales en esquemas de prueba**. Una recuperación catastrófica sigue requiriendo autorización independiente y el procedimiento de 19.7, adaptado al esquema actual respaldado; este respaldo no autoriza sobrescribir desarrollo.
+
+Inmediatamente antes de firmar/ejecutar se verificaron otra vez identidad/configuración, integridad física, vigencia del plan, coincidencia exacta del operador y de la instantánea de la cuenta/roles/relaciones, estado inicial, cero concesiones individuales y conservación de las 51 tablas y metadata desde el respaldo. Todas las consultas de preparación utilizaron sesiones de lectura. Cualquier deriva habría detenido la ejecución; no se generó un plan sustituto ni se extendió el vencimiento aprobado.
+
+### 21.3. Ejecución y auditoría confirmadas
+
+Se utilizaron exclusivamente los comandos existentes `status`, `plan`, `approve` y `execute` de `src/scripts/bootstrapSuperadmin.js`, conforme a 20.3. Para `approve`/`execute` se suministraron el mismo plan y referencia, `--user-id 1`, `--confirm-plan 71c6e7ac-a2a7-47c7-9070-4890e93f452e`, el operador previsto y reconocimiento explícito de ambas advertencias. La CLI devolvió:
+
+```json
+{"result":"executed","operationId":"71c6e7ac-a2a7-47c7-9070-4890e93f452e","userId":1}
+```
+
+La ejecución se confirmó **antes del vencimiento**, a las **09:55:54.952** de Argentina (`2026-12-31T12:55:54.952Z`). Usó el mutex común `roles.codigo='SUPERADMIN'`, revalidaciones bloqueadas, inserción exclusiva de `{user_id:1, role_id:4}`, auditoría y postcondiciones en una misma transacción. No se hicieron INSERTs SQL manuales como alternativa, ni se utilizó una identidad ficticia de Superadmin.
+
+Evidencia de auditoría real:
+
+| Campo | Resultado |
+|---|---|
+| `audit_logs.id` | **1437** |
+| Módulo / acción / resultado | `AUTH` / `SUPERADMIN_BOOTSTRAP` / `SUCCESS` |
+| Actor | `actor_type=system`, `user_id=NULL` |
+| Entidad / objetivo | `superadmin_bootstrap`, `entity_id=1`, `target_user_id=1` |
+| Procedencia | `explicit_cli`, responsable `responsable-proyecto`, operador/cuenta OS/host e identidad exacta de instancia |
+| Operación / aprobación | Los UUID del plan y aprobación indicados en 21.1 |
+
+Hay **un único evento exitoso de bootstrap**, confirmado con la asignación. La operación no se atribuyó al usuario promovido como actor CRM. No contiene contraseñas, hashes, salts, JWT, cookies, credenciales DB, claves ni firmas. Los UUID y referencias son trazabilidad administrativa, no secretos de autorización.
+
+La referencia, clave, plan, aprobación, constancia de autorización recibida, salida de CLI y evidencias posteriores permanecen en `%LOCALAPPDATA%\DonAsdrubal\Bootstrap\stage24b-3d933bbe-f8c1-4325-97a0-790cf09066eb`. No se copiaron al repositorio. Se debe conservar la evidencia de cierre y proteger estos archivos según 20.7; no purgar el evento de éxito ni tratar el mecanismo como recuperación de privilegios.
+
+### 21.4. Postcondiciones y recuentos
+
+La verificación posterior fue de lectura y confirmó:
+
+- Exactamente **un Superadmin activo**, la cuenta elegida; roles posteriores **ADMINISTRADOR + SUPERADMIN**, conservando el enlace anterior.
+- Los 153 usuarios completos permanecen idénticos, incluidas sus credenciales y timestamps. Tampoco cambiaron clientes, vínculos, catálogo, concesiones ni registros de otros módulos.
+- Al retirar de la comparación únicamente el nuevo enlace, el contenido de `UserRoles` coincide exactamente con el respaldo. Al retirar únicamente el evento 1437, toda la auditoría anterior también coincide.
+- Las otras **49 tablas** permanecen idénticas. Se contrastaron las 51 definiciones; no hubo DDL ni cambios estructurales. Solo avanza normalmente el contador AUTO_INCREMENT de auditoría al insertar su evento.
+- `SequelizeMeta` conserva exactamente las mismas 29 entradas. Continúan las siete FK RESTRICT y demás restricciones/índices de 2.3.C.
+- `AdministrativeSecurityService.snapshot(1)` leyó los roles vigentes desde DB y resolvió `isAdmin=true`, `isSA=true`; `requireSA()` aceptó esa condición sin usar JWT ni escribir auditorías adicionales.
+- El estado global de bootstrap quedó cerrado: un miembro, una evidencia exitosa, cero concesiones individuales e `initialState=false`. La guardia `initial(state)` del servicio rechazó con `BOOTSTRAP_CLOSED`. No se eligió ni intentó promover una segunda cuenta real; los casos de otro objetivo y concurrencia se verifican en las pruebas sintéticas.
+
+| Tabla | Antes | Después |
+|---|---:|---:|
+| users | 153 | 153 |
+| roles | 4 | 4 |
+| permissions | 174 | 174 |
+| user_roles | 153 | **154** |
+| role_permissions | 233 | 233 |
+| clientes | 136 | 136 |
+| cliente_ingenieros | 264 | 264 |
+| SequelizeMeta | 29 | 29 |
+| audit_logs | 1413 | **1414** |
+
+La única modificación funcional real es **una relación UserRoles y su evento de auditoría transaccional**. Los 64 vínculos a Administradores y el propietario Administrador sin Cliente permanecen intactos; este bootstrap no modifica la cuestión comercial pendiente.
+
+### 21.5. Pruebas, archivos y continuación
+
+Antes de ejecutar pasaron **119/119 pruebas sin persistencia**, **16/16 escenarios MySQL de bootstrap** (17/17 contando el contenedor) y **26/26 escenarios administrativos** (27/27 contando el contenedor), con los comandos existentes de 20.8. Después del cambio se reejecutaron y volvieron a pasar **16/16 y 26/26**, respectivamente, utilizando el estado real posterior como origen de lectura y manteniendo las mutaciones de ensayo exclusivamente en esquemas sintéticos desechables. Ambos runners confirmaron contenido y DDL de desarrollo sin cambios adicionales y eliminaron/verificaron la ausencia de sus esquemas de ensayo. El arranque real volvió a responder HTTP 200, con `syncCalls=0`, DML=0 y DDL=0.
+
+La entrega de esta etapa modifica solamente **`docs/authorization-data-model.md`**, incorporando esta sección 21. No se modificaron mecanismos de bootstrap, modelos, servicios, migraciones/seeders, matriz, frontend, contrato de login, middleware, dependencias ni `.env`. No hubo acceso a producción, nuevos endpoints, RBAC general, Data Scoping, commit, push o merge.
+
+**Limitación vigente:** el login heredado continúa utilizando `roles[0]`. Se conserva ADMINISTRADOR y se añade SUPERADMIN; no se reordenan roles para alterar el contrato de login ni se introduce un bypass general. El reconocimiento de Superadmin comprobado corresponde a la seguridad administrativa ya implementada; no supone autorización general de todos los endpoints.
+
+La siguiente etapa requiere su propio alcance y autorización, partir de este bootstrap cerrado, preservar la auditoría y la protección transaccional del último Superadmin, y verificar permisos vigentes/múltiples roles sin confiar en JWT. RBAC general, Data Scoping y adaptación de frontend siguen pendientes. **2.4.B finaliza sin implementar etapas posteriores.**
