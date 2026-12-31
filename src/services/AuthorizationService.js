@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { validId, fail, canonicalPermission, policyState, permissionCode } from '../authorization/administrativePolicy.js';
 import { readAuthorizationState, activeRolesFor } from '../authorization/readAuthorizationState.js';
+import { virtualScopeFor } from '../authorization/scopeRuntime.js';
 const require = createRequire(import.meta.url);
 const catalogue = require('../authorization/rbac-catalog-v1.json');
 const contracts = new Map(catalogue.permissions.map(p => [p.code, p]));
@@ -50,7 +51,7 @@ export function resolveAuthorizationState(state, actorId) {
   };
   if (isSuperadmin) {
     const role = roles.find(r => r.codigo === 'SUPERADMIN');
-    for (const permission of state.permissions) add(permission, role, 'GLOBAL', 'SUPERADMIN');
+    for (const permission of state.permissions) add(permission, role, virtualScopeFor(canonicalPermission(permission.nombre)), 'SUPERADMIN');
   }
   for (const row of state.grants) {
     const role = roles.find(r => r.id === row.role_id), permission = permissionById.get(row.permission_id);

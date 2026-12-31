@@ -1391,3 +1391,132 @@ Los runners identifican exactamente la instancia y la configuración antes de cl
 No se cambiaron frontend, modelos, login, rutas, migraciones/seeders, manifiesto/registro V1, dependencias o configuración; no hubo producción, commit, push o merge. La modificación de `auth.js` reutiliza el helper JWT sin activar `authenticate/authorize` globalmente; el refactor administrativo no modifica sus garantías.
 
 **Para iniciar 3.2:** definir y autorizar el alcance del primer módulo, implementar/verificar sus evaluadores y proyecciones antes de habilitar datos vinculados/propios, preservar restricciones/AND/OR por concesión y las invariantes administrativas, declarar explícitamente cada ruta y probar accesos directos, archivos y efectos secundarios. La nueva infraestructura por sí sola no convierte el frontend ni los endpoints heredados en RBAC. **La etapa 3.1 termina con infraestructura preparada y sin enforcement general activado.**
+
+## 23. Etapa 3.2 — Data Scoping central y dominio comercial preparado (2026-12-31)
+
+### 23.1. Alcance y componentes
+
+Se prepararon evaluadores de registros comerciales sobre el modelo real `Clientes`, con `tipo_registro='cliente'` para el dominio `clientes` y `'prospecto'` para `prospectos`. **No se incorporó enforcement al router funcional, no se reemplazaron controladores ni se alteraron datos reales.** La autenticación, RBAC, pertenencia, reglas de negocio y auditoría conservan responsabilidades separadas.
+
+| Archivo nuevo | Responsabilidad |
+|---|---|
+| `src/authorization/scopeRuntime.js` | Correspondencia cerrada entre primitivas, disponibilidad de código y dominio. Reutiliza `policyState`/compatibilidad V1 y conserva contratos intrínsecos para concesiones virtuales de SA. |
+| `src/services/DataScopingService.js` | Predicados SQL parametrizados, consultas acotadas, pruebas de pertenencia por ID, requisitos de campos y preparación de actualización de cliente bajo bloqueo. |
+| `src/services/dataScoping.js` | Composición con modelos y Sequelize existentes; sin caché de vínculos ni nueva tabla. |
+| `src/authorization/dataScoping.test.js` | Pruebas unitarias de compatibilidad, contexto necesario, filtros, proyección, campos y transacción. |
+| `src/authorization/dataScoping.mysql.test.js` | Consultas/HTTP, revocaciones, actualización sintética, rollback y concurrencia InnoDB real. |
+
+Modificados: `AuthorizationService.js`, `middlewares/rbac.js`, `administrativeTransaction.js`, `runSuperadminBootstrapTests.cjs` y este documento. Se reutilizan el contexto inmutable de 3.1, `permissionRequirements`, validadores centrales, `CommercialAccountService.data`, la transacción/mutex común y el runner MySQL existente, ahora con modalidad optativa `--data-scoping`. No se duplicaron provisión, conversión, asignación comercial o auditoría de negocio.
+
+Los artefactos V1 permanecen intactos: no se cambiaron sus flags históricos para aparentar implementación. `scopeRuntimeState(permission,scope,domain,source)` informa por separado compatibilidad ordinaria, disponibilidad del evaluador y disponibilidad operativa en el dominio declarado. No es otra matriz de roles/grants ni permite cargar SQL, funciones, expresiones o JSON ejecutable desde frontend. La existencia de un evaluador nunca crea nuevas compatibilidades.
+
+### 23.2. Primitivas y pertenencia real
+
+- **GLOBAL:** universo del permiso dentro del tipo de registro declarado y con `deletedAt IS NULL`; no omite proyección, campos, reglas de negocio, identidad vigente o grant actual.
+- **NOT_APPLICABLE:** primitiva sin pertenencia ya reconocida por la puerta funcional de 3.1. No es un permiso para consultar clientes/prospectos: el contrato comercial no admite ese scope. No se implementó el dominio completo de stock/catálogos para justificar un acceso comercial.
+- **LINKED_CLIENTS:** pertenencia mediante `cliente_ingenieros.user_id` del sujeto y `cliente_id` real. No utiliza nombre del rol Ingeniero, JWT, autoría, IDs coincidentes o `Clientes.user_id` de prospectos. Un rol personalizado con concesión compatible funciona igual. La vigencia/tipo del registro se aplica en la consulta raíz.
+- **OWN_CLIENT:** `Clientes.user_id` del sujeto, cliente definitivo vigente y una identidad técnica CLIENTE inequívoca y vigente. Se verifica también el vínculo actual a ese rol en SQL, conforme al contrato 5.1 que impide interpretar a un propietario no Cliente como portal propio. Nunca se utiliza el primer cliente, email como prueba de titularidad ni creador de prospecto.
+
+Si varias filas definitivas vigentes comparten legítimamente el mismo propietario acreditado, se trabaja con **todo su conjunto real**; la cardinalidad múltiple no se declara ambigua por sí sola. Se prueban varios clientes propios y exclusión de sus prospectos/filas eliminadas. Una identidad CLIENTE ausente/ambigua no permite la rama OWN_CLIENT; se deniega sin asignar roles ni reasociar cuentas. Una rama GLOBAL independiente y válida conserva su autorización propia, sin transformar OWN_CLIENT en global.
+
+El caso documentado del propietario Administrador sin Cliente permanece sin modificar: no se infiere titularidad para OWN_CLIENT a partir del email o su registro comercial. El modelo no dispone de una marca adicional de conciliación que pruebe por sí misma la corrección semántica de una asociación histórica; no se inventó. Una inconsistencia conocida de titularidad requiere conciliación autorizada antes de exponerla, nunca reparación automática o búsqueda aproximada de cuentas.
+
+Los scopes de remitos, alertas, notas, listas de precios, servicios y otros dominios siguen pendientes. GLOBAL/NA como primitivas no materializan esos dominios ni endpoints. Las creaciones/provisiones no son consultas sobre un registro existente: no se habilitan mediante este compilador para eludir sus transacciones y reglas específicas.
+
+### 23.3. Predicados, combinaciones y revocación
+
+Cada operación conserva las concesiones originales de `req.auth`; no vuelve a resolver todos los roles/permisos desde el evaluador o controlador. El compilador privado construye condiciones Sequelize y subconsultas fijas con parámetros nombrados del backend. No entrega SQL/where/replacements al solicitante ni recibe condiciones ejecutables de este.
+
+Para cada concesión se confirma en SQL la vigencia del usuario/rol, vínculo UserRoles, permiso y `RolePermissions.scope_code` actuales. En SA se comprueban su asignación técnica y la existencia del permiso canónico, sin requerir grants individuales. Esto revalida **las concesiones concretas consideradas**, sin recargar inventarios RBAC completos, y evita conservar acceso por un vínculo/grant revocado entre resolución y consulta. Las revocaciones dejan de producir filas incluso con un contexto previamente resuelto; la siguiente petición vuelve a resolver RBAC conforme a 3.1.
+
+Las ramas de un mismo permiso se unen con OR. Para AND se intersectan los predicados completos de todos los permisos sobre la **misma fila comercial**; para OR se acepta una alternativa completa, sin tomar alcance de otra rama. Fuera de esas condiciones se añade siempre el filtro común de tipo y vigencia. El caso lectura GLOBAL/actualización LINKED_CLIENTS y el permiso específico GLOBAL combinado con actualización LINKED se probaron sin ampliación cruzada.
+
+Un conjunto vinculado vacío sigue siendo una subconsulta sin resultados, no un where vacío. Usuario sin capacidad funcional: `PERMISSION_DENIED` (403). Dominio, recurso, evaluador o identidad de pertenencia necesarios ausentes: `DATA_SCOPING_REQUIRED` (403). Registro inexistente, eliminado, de otro tipo o fuera del conjunto autorizado: `RESOURCE_NOT_FOUND` (404), sin distinguir su existencia. Error de consulta: 503 seguro en middleware, sin SQL ni credenciales.
+
+### 23.4. Interfaz de consultas y composición
+
+La composición `dataScoping` ofrece:
+
+```javascript
+const requirements = permissionRequirements('clientes.view');
+const page = await dataScoping.list(req.auth, requirements, {
+  domain: 'clientes', filters: { search: 'texto', ciudad: 'Ciudad', limit: 20, offset: 0 },
+});
+const detail = await dataScoping.get(req.auth, requirements, {
+  domain: 'clientes', id: req.params.cliente_id,
+});
+```
+
+`list` utiliza `findAndCountAll`, con el mismo alcance en conteo y resultados, orden por ID y snapshot consistente de lectura. `get` incorpora el ID solicitado mediante AND: el ID selecciona un candidato, no demuestra pertenencia. La búsqueda por razón social/CUIT/email se combina con AND respecto del alcance y no se filtran posteriormente listas globales en JavaScript. `limit` por defecto 50, entre 1 y 100; `offset` entre 0 y 1.000.000. Los filtros admitidos son únicamente `id`, `search`, `ciudad`, `limit` y `offset`; no aceptan `where`, operadores, cuentas, scopes, includes, atributos, `paranoid` o replacements de solicitante.
+
+Las consultas públicas preparadas exigen `.view` del dominio correspondiente. La proyección mínima común contiene ID/tipo, razón social, domicilio fiscal, CUIT, IVA, teléfono, email, domicilio/ciudad/provincia/país y timestamps. No incorpora cuenta asociada, relaciones de ingenieros, notas, categoría/estado/configuración comercial o IDs de tipo/lista. Tampoco admite filtrar/contar por esos campos ocultos para inferirlos. Es una proyección conservadora de esta API preparada; no redefine la matriz ni altera respuestas legacy. Antes de ampliar campos al integrar una pantalla debe verificarse su publicación por contrato; no se declaró público un campo ambiguo solo porque el endpoint antiguo lo entregue.
+
+`checkRecord(context,requirements,{domain,id})` ejecuta una consulta acotada que solo obtiene el ID y devuelve prueba de pertenencia para los permisos declarados, sin publicar el registro completo. Sirve para contrastar un contexto contractual y AND/OR; **no es una autorización duradera para una escritura posterior ni valida su payload/reglas de negocio**. No se usa como sustituto del bloqueo transaccional.
+
+La nueva composición de middleware comparte la autenticación privada de 3.1:
+
+```javascript
+const listadoPreparado = [
+  authenticate,
+  authorizeCommercial('clientes.view', { domain: 'clientes', operation: 'list' }),
+];
+const detallePreparado = [
+  authenticate,
+  authorizeCommercial('prospectos.view', {
+    domain: 'prospectos', operation: 'detail', param: 'prospecto_id',
+  }),
+];
+// El handler futuro consume req.scoped; estas cadenas no se añadieron al router.
+```
+
+La configuración es estática de servidor, solo `list/detail` y `.view` del dominio. `authorizeCommercial` ejecuta realmente la consulta y solo después coloca resultado y evidencia en `req.scoped`/`req.authorization`. Un listado queda con `queryAuthorized:true`, `evaluated:true`, `recordAuthorized:false`; el detalle encontrado acredita el ID concreto con `recordAuthorized:true`. `concessionsConsidered` conserva procedencias consideradas, no afirma que cada rama haya coincidido por separado. La evidencia es interna: el handler debe serializar únicamente filas/registro, conteo y paginación del contrato; no se habilita un endpoint de introspección de autorizaciones. No existe opción para omitir la consulta y marcarla como evaluada.
+
+`authenticate` elimina resultados scoped anteriores. Ni `req.user`, un `req.auth` externo ni IDs de body/query sustituyen el contexto privado o la comprobación SQL. Para detalle solo se admite el parámetro declarado y query vacía. El middleware `authorize` ordinario mantiene su comportamiento: una concesión LINKED/OWN por sí sola continúa devolviendo `DATA_SCOPING_REQUIRED`, aunque haya código evaluador disponible. `has()` y `recordAuthorized:false` nunca acreditan acceso al recurso.
+
+### 23.5. Campos y futuras escrituras atómicas
+
+`clientUpdateRequirements(payload)` reutiliza `CommercialAccountService.data`, incluidos los nombres/normalizaciones actuales, y construye siempre un AND:
+
+- Base obligatoria: `clientes.update`.
+- `ingenieros`: añade `clientes.engineers.assign`.
+- `tipo_cliente_id` o alias heredado `tipoCliente`: añade `clientes.type.update`.
+- `price_list_id`: añade `clientes.price_list.assign`.
+
+Si aparecen varios grupos se exigen todos; cada permiso conserva su propio scope sobre el mismo cliente. No se acepta una autorización OR para satisfacer un payload mixto. `user_id`, ID, timestamps, `tipo_registro`, bajas y demás campos no permitidos se rechazan, también para Superadmin. No se concilian cuentas ni se reimplementan asignaciones de ingenieros/precios/provisión.
+
+Para futura actualización, `lockClientForUpdate(context,{id,payload,transaction})` exige una transacción vigente que esté **dentro del callback del `administrativeTransaction` común**. Un WeakSet privado registra únicamente los callbacks que adquirieron realmente el mutex SUPERADMIN; el caller no puede sustituirlo por un flag o una transacción cualquiera. La marca se retira al finalizar el callback y no cambia las autorizaciones administrativas existentes.
+
+Dentro de esa transacción, el método genera el AND completo, revalida concesiones actuales y obtiene la fila con `FOR UPDATE`, incluyendo bloqueos de las relaciones/grants usados por sus subconsultas. No consulta un cliente sin alcance para validarlo luego. Devuelve la instancia bloqueada, datos normalizados, requisitos y entrada de ingenieros para que el servicio de negocio existente complete sus validaciones. **No ejecuta por sí mismo el update, reemplazo de ingenieros ni auditoría**; no se debe serializar esa instancia interna al frontend.
+
+Procedimiento de integración de escritura: iniciar el mutex común, obtener la fila por `lockClientForUpdate` con el payload completo, validar referencias/ingenieros/estados usando los servicios existentes, modificar solo los datos autorizados y registrar auditoría en la **misma transacción**, antes del commit. No liberar la transacción entre comprobar y escribir ni reutilizar `checkRecord`, una instancia o un booleano de una petición anterior. Los errores revierten la transacción; no justifican reutilizar un permiso retirado o cambiar de identidad. Otros escritores deben respetar el mismo protocolo y los bloqueos de relaciones.
+
+Se probaron actualización general sintética con auditoría, denegación de grupos incompletos, AND de alcances distintos, revocación previa, rollback y una desvinculación concurrente real que esperó al commit protegido. Los procesos de escritura de prospectos/conversión/invitación siguen en sus servicios/controladores existentes; al integrarlos deben aplicar el predicado de prospecto y las validaciones en su propia transacción, sin usar una prueba de lectura previa como autorización de escritura. Esta etapa no ejecuta ni duplica esos flujos.
+
+### 23.6. Superadmin, restricciones y brechas verificadas
+
+Las concesiones virtuales se distinguen por origen `SUPERADMIN`; no se validan como una asignación ordinaria GLOBAL cuando el contrato requiere otra semántica. `virtualScopeFor` conserva `OWN_USER` para contratos intrínsecamente propios, en lugar de convertirlos en globales. Sus capacidades actuales siguen FUTURE y no se habilitan endpoints/evaluadores de autoservicio. Para el dominio comercial activo SA mantiene alcance global, pero conserva tipo de registro, paranoid, proyección y requisitos de payload. No se modificaron el último SA, techo de delegación, controles de cuentas o auditoría.
+
+Brecha heredada verificada: `crearProspecto` escribe `Clientes.user_id` como creador y no incorpora en esa operación un vínculo ClienteIngenieros/transacción de alta. El evaluador **no compensa esa brecha usando al creador como vínculo**. La aprobación funcional exige crear el vínculo del Ingeniero en la misma transacción del alta; deberá adecuarse ese flujo antes de activar las rutas correspondientes, sin inferir ni reconstruir asignaciones históricas. No se modificó el controlador en esta etapa.
+
+También permanecen pendientes la clasificación/ampliación de campos de consulta y la adaptación de payloads/frontend cuando se integren las pantallas. Las concesiones no validan por sí mismas precios, tipo, estado, conversión o referencias; las reglas de negocio existentes siguen siendo necesarias. No se resolvieron PC-3, PC-4 o PC-AUX ni se implementaron los dominios completos de stock, remitos, facturación, alertas, notas, dashboards o servicios técnicos.
+
+### 23.7. Pruebas, preservación y próxima integración
+
+Se verificaron **154/154 pruebas sin persistencia**: 142 anteriores más 12 nuevas. La suite Data Scoping pasó **18/18 escenarios MySQL** (19/19 con contenedor), cubriendo los 26 casos solicitados mediante escenarios combinados: GLOBAL/LINKED/OWN, vacíos, bajas, acceso directo, tipo comercial, creador de prospecto, titularidad no acreditada y múltiple válida, unión/AND/OR, revocaciones, manipulación de IDs/filtros, búsqueda, paginación/conteo, evaluadores ausentes, SA, campos, bloqueo, concurrencia y rollback. Las mutaciones y los tokens pertenecieron exclusivamente a fixtures sintéticos.
+
+Pasaron también la regresión RBAC **9/9 escenarios** (10/10 con contenedor), la administrativa **26/26** (27/27 con contenedor) y bootstrap **16/16** (17/17 con contenedor), incluidos HTTP legacy, cuentas privilegiadas, techo de delegación y último SA. El arranque real siguió respondiendo HTTP 200, con `syncCalls=0`, DML=0 y DDL=0.
+
+Se reutilizaron los comandos de 22.5, añadiendo `src/authorization/dataScoping.test.js` a las pruebas unitarias y esta modalidad del runner existente:
+
+```text
+node --test src/authorization/dataScoping.test.js
+node src/authorization/runSuperadminBootstrapTests.cjs --authorized-disposable-schema REF_RESPALDO --data-scoping
+node src/authorization/runSuperadminBootstrapTests.cjs --authorized-disposable-schema REF_RESPALDO --central-rbac
+node src/authorization/runAdministrativeMysqlTests.cjs --authorized-disposable-schema REF_RESPALDO
+node src/authorization/runSuperadminBootstrapTests.cjs --authorized-disposable-schema REF_RESPALDO
+git diff --check
+```
+
+Los esquemas de ensayo contienen solo estructura clonada vacía y datos sintéticos; no se copiaron datos reales. El origen fue la instancia de desarrollo previamente verificada, en lectura. Los runners compararon contenido/DDL de las 51 tablas y entradas de metadata, sin alteraciones de desarrollo, y eliminaron los esquemas desechables. Persisten users=153, roles=4, permissions=174, user_roles=154, role_permissions=233, clientes=136, cliente_ingenieros=264, SequelizeMeta=29 y un Superadmin activo sin concesiones individuales. Las relaciones reales, incluido el propietario Administrador sin Cliente y los vínculos a Administradores, no se tocaron.
+
+No se modificaron modelos/esquema físico, migraciones/seeders, catálogo/registro V1, decisiones funcionales, login, rutas, controladores, frontend, dependencias o `.env`. No hubo producción, commit, push ni merge. La siguiente integración deberá autorizar rutas concretas, declarar dominio/operación/recurso, consumir únicamente resultados scoped, aplicar validaciones/auditoría transaccionales y corregir la vinculación de alta de prospectos antes de habilitarla. **3.2 finaliza sin enforcement general activado.**
